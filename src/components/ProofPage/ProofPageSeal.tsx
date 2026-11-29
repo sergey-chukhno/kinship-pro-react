@@ -1,30 +1,44 @@
 import React from 'react';
+import { ProofFamily } from '../../types/proofPage';
+
+/** Sceaux DS — cette poussée : formation reconnue uniquement. */
+const SEAL_BY_FAMILY: Partial<Record<ProofFamily, string>> = {
+  formation_certified: '/ds-preuve/sceaux/page-4-formation-reconnu.svg',
+};
+
+const K_OFFICIEL = '/ds-preuve/k/k-officiel.svg';
+
+interface ProofPageSealProps {
+  variant?: 'hero' | 'band';
+  family?: ProofFamily;
+}
 
 /**
- * Sceau hexagonal — K en tracé SVG (pas une lettre tapée).
- * Un seul K sur la page (règle 1.3 ⑧).
+ * Sceau / K — fichiers SVG du Design System, posés tels quels.
+ * Jamais une lettre tapée ni une autre bibliothèque d’icônes.
  */
-const K_PATH =
-  'M28 22h14v24.5L62 22h16L54.5 52 80 82H63.5L42 56.5V82H28V22z';
+const ProofPageSeal: React.FC<ProofPageSealProps> = ({
+  variant = 'hero',
+  family = 'formation_certified',
+}) => {
+  if (variant === 'band') {
+    return (
+      <span className="ppg-band-k-wrap" aria-hidden>
+        <img className="ppg-band-k" src={K_OFFICIEL} alt="" width={16} height={18} />
+      </span>
+    );
+  }
 
-const ProofPageSeal: React.FC<{ variant?: 'hero' | 'band' }> = ({ variant = 'hero' }) => {
-  const size = variant === 'hero' ? 104 : 22;
-  const fill = variant === 'hero' ? 'var(--ppg-hero-on)' : 'var(--ppg-ink)';
+  const src = SEAL_BY_FAMILY[family] ?? SEAL_BY_FAMILY.formation_certified;
   return (
-    <svg
-      className={variant === 'hero' ? 'ppg-seal' : 'ppg-band-k'}
-      width={size}
-      height={size}
-      viewBox="0 0 104 104"
+    <img
+      className="ppg-seal"
+      src={src}
+      alt=""
+      width={104}
+      height={104}
       aria-hidden
-    >
-      {variant === 'hero' ? (
-        <polygon points="52,4 100,28 100,76 52,100 4,76 4,28" fill="var(--ppg-seal-plate)" />
-      ) : (
-        <rect width="104" height="104" rx="28" fill="var(--ppg-card)" />
-      )}
-      <path d={K_PATH} fill={fill} />
-    </svg>
+    />
   );
 };
 

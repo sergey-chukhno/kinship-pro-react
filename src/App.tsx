@@ -23,7 +23,7 @@ import FamilleLanding from './components/Pages/FamilleLanding';
 import SessionCoAttestPage from './components/Pages/SessionCoAttestPage';
 import './App.css';
 import './styles/formation-tokens.css';
-import './styles/proof-page-tokens.css';
+import './styles/kinship-tokens.css';
 
 function App() {
   return (

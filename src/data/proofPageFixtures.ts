@@ -181,7 +181,7 @@ export const PROOF_PAGE_FIXTURES: Record<string, ProofPageResponse> = {
       { value: '12', label: 'participants' },
     ],
   }),
-  /** Interrupteurs allumés (titulaire) */
+  /** Interrupteurs allumés (titulaire) — 3 pilules + icônes DS */
   'demo-flags-on': {
     ...holderFixture({ exportable: true }),
     proof_verify_api_enabled: true,
@@ -189,6 +189,11 @@ export const PROOF_PAGE_FIXTURES: Record<string, ProofPageResponse> = {
     proof_pdf_enabled: true,
     rights_page_enabled: true,
   },
+  /** Capture Patrick §8 — huit pastilles (proof_number se termine par PILLS) */
+  'demo-trust-pills': linkFixture({
+    proof_number: 'PF·2027·FR·PILLS',
+    title: 'Référence pastilles de confiance',
+  }),
 };
 
 /** Token that simulates HTTP 410 (lien supprimé). */
