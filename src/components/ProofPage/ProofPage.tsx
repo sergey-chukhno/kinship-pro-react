@@ -5,10 +5,10 @@ import {
   formatProofDateRange,
   formatRetentionDate,
   getFamilyChrome,
-  shortProofNumber,
+  splitProofNumber,
 } from './proofPageFamily';
 import ProofPageSeal from './ProofPageSeal';
-import ProofTrustPill from './ProofTrustPill';
+import ProofTrustPill, { TRUST_PILL_LABELS } from './ProofTrustPill';
 import './ProofPage.css';
 
 type TabId = 'cadre' | 'acteurs' | 'etapes' | 'preuves' | 'confiance';
@@ -20,6 +20,10 @@ const TAB_LABELS: Record<TabId, string> = {
   preuves: 'Preuves',
   confiance: 'Confiance',
 };
+
+const ICON_PERSONNE_PLUS = '/ds-preuve/icones/02_LA_PERSONNE_ET_LE_PLUS.svg';
+const ICON_EXPORTER = '/ds-preuve/icones/16_EXPORTER.svg';
+const ICON_TELECHARGER = '/ds-preuve/icones/17_TELECHARGER.svg';
 
 function holderInitials(display: string, state: string): string {
   if (state === 'masked' || state === 'erased') return '?';
@@ -37,7 +41,7 @@ function verifyUrl(proofNumber: string): string {
   return `${origin}/verify/${encodeURIComponent(proofNumber)}`;
 }
 
-/** QR navy #16255A on white (Patrick §7). */
+/** QR navy (--texte-fort) sur blanc. */
 function qrSrc(url: string, size: number): string {
   return `https://api.qrserver.com/v1/create-qr-code/?size=${size}x${size}&color=16255A&bgcolor=FFFFFF&data=${encodeURIComponent(url)}`;
 }
@@ -79,24 +83,30 @@ const ProofPage: React.FC<ProofPageProps> = ({ data, backToMesPreuvesHref = '/pi
   const showEuropass = data.european_export_ui_enabled;
   const showPdf = data.proof_pdf_enabled;
   const showRights = data.rights_page_enabled;
+  const showAllTrustPills = proof.proof_number.endsWith('PILLS');
 
   const sharingClosed = Boolean(isHolder && data.holder_zone?.sharing_closed);
   const linksCount = data.holder_zone?.links_count ?? 0;
   const linksMax = data.holder_zone?.links_max ?? 5;
   const retention = formatRetentionDate(proof.trust.retention_expiry_at);
   const vUrl = verifyUrl(proof.proof_number);
-  const displayNumber = isPhone ? shortProofNumber(proof.proof_number) : proof.proof_number;
-  const qrSize = isPhone ? 96 : 96;
+  const numberParts = splitProofNumber(proof.proof_number);
+  const qrSize = 96;
 
-  const bandStyle: React.CSSProperties = chrome.cssVarMid
+  const bandStyle: React.CSSProperties = isPhone
     ? {
-        background: `linear-gradient(135deg, ${chrome.cssVarFrom}, ${chrome.cssVarMid} 50%, ${chrome.cssVarTo})`,
-        color: chrome.cssVarInk,
+        background: `linear-gradient(135deg, ${chrome.phoneBandFrom}, ${chrome.phoneBandTo})`,
+        color: chrome.phoneBandInk,
       }
-    : {
-        background: `linear-gradient(135deg, ${chrome.cssVarFrom}, ${chrome.cssVarTo})`,
-        color: chrome.cssVarInk,
-      };
+    : chrome.cssVarMid
+      ? {
+          background: `linear-gradient(135deg, ${chrome.cssVarFrom}, ${chrome.cssVarMid} 50%, ${chrome.cssVarTo})`,
+          color: chrome.cssVarInk,
+        }
+      : {
+          background: `linear-gradient(135deg, ${chrome.cssVarFrom}, ${chrome.cssVarTo})`,
+          color: chrome.cssVarInk,
+        };
 
   const org =
     proof.organizations.find((o) => o.ref === proof.act.organization_ref) ?? proof.organizations[0];
@@ -123,6 +133,16 @@ const ProofPage: React.FC<ProofPageProps> = ({ data, backToMesPreuvesHref = '/pi
                 </p>
               )}
             </>
+          )}
+          {showAllTrustPills && (
+            <div className="ppg-pill-gallery" aria-label="Huit pastilles de confiance">
+              <h3>Pastilles (référence)</h3>
+              {TRUST_PILL_LABELS.map((lab) => (
+                <div key={lab} className="ppg-pill-gallery-row">
+                  <ProofTrustPill label={lab} countryCode="FR" />
+                </div>
+              ))}
+            </div>
           )}
         </>
       )}
@@ -192,17 +212,22 @@ const ProofPage: React.FC<ProofPageProps> = ({ data, backToMesPreuvesHref = '/pi
         )}
         <div className="ppg-hz-pills">
           <button type="button" className="ppg-hz-pill" disabled={sharingClosed}>
-            <span className="ppg-hz-pill-main">Ajouter à un profil</span>
-            <span className="ppg-hz-pill-sub">LinkedIn</span>
+            <img className="ppg-hz-icon" src={ICON_PERSONNE_PLUS} alt="" width={18} height={18} />
+            <span className="ppg-hz-pill-text">
+              <span className="ppg-hz-pill-main">Ajouter à un profil</span>
+              <span className="ppg-hz-pill-sub">LinkedIn</span>
+            </span>
           </button>
           {showEuropass && (
             <button type="button" className="ppg-hz-pill ppg-hz-pill-eu" disabled={sharingClosed}>
-              Exporter vers Europass
+              <img className="ppg-hz-icon" src={ICON_EXPORTER} alt="" width={18} height={18} />
+              <span className="ppg-hz-pill-main">Exporter vers Europass</span>
             </button>
           )}
           {showPdf && (
             <button type="button" className="ppg-hz-pill" disabled={sharingClosed}>
-              Télécharger le PDF
+              <img className="ppg-hz-icon" src={ICON_TELECHARGER} alt="" width={18} height={18} />
+              <span className="ppg-hz-pill-main">Télécharger le PDF</span>
             </button>
           )}
         </div>
@@ -228,7 +253,7 @@ const ProofPage: React.FC<ProofPageProps> = ({ data, backToMesPreuvesHref = '/pi
 
         {/* ① Bande famille */}
         <div className="ppg-band" style={bandStyle}>
-          {isPhone && <ProofPageSeal variant="band" />}
+          {isPhone && <ProofPageSeal variant="band" family={chrome.sealFamily} />}
           <span className="ppg-band-text">
             {chrome.bandLabel}
             {chrome.bandSub ? <span className="ppg-band-sub">{chrome.bandSub}</span> : null}
@@ -246,7 +271,7 @@ const ProofPage: React.FC<ProofPageProps> = ({ data, backToMesPreuvesHref = '/pi
 
         {/* ② Grand bandeau */}
         <div className="ppg-hero">
-          {!isPhone && <ProofPageSeal variant="hero" />}
+          {!isPhone && <ProofPageSeal variant="hero" family={chrome.sealFamily} />}
           <div className="ppg-hero-text">
             <h1>{proof.title}</h1>
             <div className="ppg-hero-dates">
@@ -258,7 +283,11 @@ const ProofPage: React.FC<ProofPageProps> = ({ data, backToMesPreuvesHref = '/pi
         </div>
 
         {/* ③ Titulaire */}
-        <div className={`ppg-holder${proof.holder_state === 'masked' || proof.holder_state === 'erased' ? ' ppg-holder-soft' : ''}`}>
+        <div
+          className={`ppg-holder${
+            proof.holder_state === 'masked' || proof.holder_state === 'erased' ? ' ppg-holder-soft' : ''
+          }`}
+        >
           <div className={`ppg-av ${proof.holder_state}`}>
             {holderInitials(proof.holder_display, proof.holder_state)}
           </div>
@@ -275,7 +304,7 @@ const ProofPage: React.FC<ProofPageProps> = ({ data, backToMesPreuvesHref = '/pi
               <div
                 key={`${m.label}-${m.value}`}
                 className="ppg-marker"
-                style={{ borderColor: chrome.markerBorder }}
+                style={{ borderColor: chrome.markerBorder, color: chrome.markerInk }}
               >
                 <b>{m.value}</b>
                 <span>{m.label}</span>
@@ -291,7 +320,16 @@ const ProofPage: React.FC<ProofPageProps> = ({ data, backToMesPreuvesHref = '/pi
           </a>
           <div className="ppg-verify-meta">
             <div className="ppg-num-lab">Numéro</div>
-            <div className="ppg-num">{displayNumber}</div>
+            <div className="ppg-num">
+              {isPhone && numberParts.line2 ? (
+                <>
+                  <span className="ppg-num-l1">{numberParts.line1}</span>
+                  <span className="ppg-num-l2">{numberParts.line2}</span>
+                </>
+              ) : (
+                proof.proof_number
+              )}
+            </div>
             {showVerifyCta && (
               <div className="ppg-verify-hint">
                 {isHolder ? 'Cliquer sur le QR code.' : 'Vérifiable sans compte.'}
@@ -374,10 +412,8 @@ const ProofPage: React.FC<ProofPageProps> = ({ data, backToMesPreuvesHref = '/pi
           </>
         )}
 
-        {/* ⑧ Zone titulaire — après onglets, avant pied (Patrick §8) */}
         {holderZone}
 
-        {/* ⑨ Pied */}
         <footer className="ppg-footer">
           <div className="ppg-footer-top">
             {isHolder ? (
