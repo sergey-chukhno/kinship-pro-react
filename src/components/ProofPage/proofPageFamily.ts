@@ -188,6 +188,51 @@ export function getFamilyChrome(family: ProofFamily): FamilyChrome {
 }
 
 /**
+ * Smoke §3 — force un bandeau confiance (blanc ou texte-fort) hors mapping famille.
+ * Déclenché si `proof_number` contient `HERO·C2` / `HERO·C5` (blanc) ou `HERO·C3` / `HERO·C6` (texte-fort).
+ */
+export function applySmokeHeroOverride(chrome: FamilyChrome, proofNumber: string): FamilyChrome {
+  const pn = proofNumber.toUpperCase();
+  if (pn.includes('HERO·C2')) {
+    const ink = heroInkForBandeau('confiance-2-certificateur');
+    return {
+      ...chrome,
+      heroFrom: 'var(--confiance-2-certificateur)',
+      heroTo: 'var(--confiance-2-certificateur-fin)',
+      ...ink,
+    };
+  }
+  if (pn.includes('HERO·C5')) {
+    const ink = heroInkForBandeau('confiance-5-certifie-par');
+    return {
+      ...chrome,
+      heroFrom: 'var(--confiance-5-certifie-par)',
+      heroTo: 'var(--confiance-5-certifie-par-fin)',
+      ...ink,
+    };
+  }
+  if (pn.includes('HERO·C3')) {
+    const ink = heroInkForBandeau('confiance-3-of-certifie');
+    return {
+      ...chrome,
+      heroFrom: 'var(--confiance-3-of-certifie)',
+      heroTo: 'var(--confiance-3-of-certifie-fin)',
+      ...ink,
+    };
+  }
+  if (pn.includes('HERO·C6')) {
+    const ink = heroInkForBandeau('confiance-6-verifie');
+    return {
+      ...chrome,
+      heroFrom: 'var(--confiance-6-verifie)',
+      heroTo: 'var(--confiance-6-verifie-fin)',
+      ...ink,
+    };
+  }
+  return chrome;
+}
+
+/**
  * Téléphone : numéro entier sur deux lignes
  * « PF·2027·FR· » puis « 4K8NX2QM » (passage à la ligne, pas troncature).
  */
