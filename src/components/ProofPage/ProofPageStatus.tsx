@@ -16,7 +16,7 @@ interface ProofPageStatusProps {
   kind: '404' | '410' | 'load';
 }
 
-/** Pages neutres Patrick 26/11 — pied + noindex. */
+/** Pages neutres Patrick — pied + noindex · tokens --indisponible-*. */
 const ProofPageStatus: React.FC<ProofPageStatusProps> = ({ kind }) => {
   useEffect(() => {
     if (kind !== 'load') setNoIndexMeta();
@@ -26,7 +26,7 @@ const ProofPageStatus: React.FC<ProofPageStatusProps> = ({ kind }) => {
     return (
       <div className="ppg-page ppg-page-status">
         <div className="ppg-status" role="status">
-          <p>Chargement de la preuve…</p>
+          <p className="preuve-plancher">Chargement de la preuve…</p>
         </div>
       </div>
     );
@@ -43,7 +43,7 @@ const ProofPageStatus: React.FC<ProofPageStatusProps> = ({ kind }) => {
     <div className="ppg-page ppg-page-status">
       <div className="ppg-status" role="status">
         <h1>{title}</h1>
-        {body ? <p>{body}</p> : null}
+        {body ? <p className="preuve-plancher">{body}</p> : null}
         <footer className="ppg-footer ppg-footer-status">
           <div className="ppg-footer-discover">
             <a href="https://kinshipedu.fr" target="_blank" rel="noopener noreferrer">

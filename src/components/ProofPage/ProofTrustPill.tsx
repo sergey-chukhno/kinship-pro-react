@@ -1,6 +1,6 @@
 import React from 'react';
 
-/** Huit libellés exacts V1.8.7 §1.4 ⑦. */
+/** Huit libellés exacts V1.8.7 §1.4 ⑦ (association sans agrément → Certifié). */
 export const TRUST_PILL_LABELS = [
   'Établissement scolaire',
   '◆ Organisme de formation certifié',
@@ -8,43 +8,56 @@ export const TRUST_PILL_LABELS = [
   '⬡ Organisme certificateur RNCP',
   '✓ Organisme certificateur — répertoire spécifique',
   '⬡ Établissement accrédité par l’État — diplômes nationaux',
-  '✓ Association agréée —',
+  '✓ Certifié',
   '✓ Vérifié',
 ] as const;
 
+/**
+ * « ✓ Association agréée — [libellé] » ;
+ * sans libellé après le tiret → « ✓ Certifié ».
+ */
+export function displayTrustLabel(label: string): string {
+  const m = label.match(/^✓\s*Association agréée\s*—\s*(.*)$/u);
+  if (!m) return label;
+  const rest = (m[1] || '').trim();
+  if (!rest) return '✓ Certifié';
+  return `✓ Association agréée — ${rest}`;
+}
+
 /** Couleur DS par niveau de confiance (tokens --confiance-*). */
 export function trustPillStyle(label: string): React.CSSProperties {
-  if (label.includes('Organisme de formation certifié')) {
+  const shown = displayTrustLabel(label);
+  if (shown.includes('Organisme de formation certifié')) {
     return {
       background: 'var(--confiance-3-of-certifie)',
       color: 'var(--texte-fort)',
     };
   }
-  if (label.includes('Vérifié')) {
+  if (shown.includes('Vérifié')) {
     return {
       background: 'var(--confiance-6-verifie)',
       color: 'var(--blanc)',
     };
   }
-  if (label.includes('Association agréée') || label === '✓ Certifié') {
+  if (shown.includes('Association agréée') || shown === '✓ Certifié') {
     return {
       background: 'var(--confiance-5-certifie-par)',
       color: 'var(--blanc)',
     };
   }
-  if (label.includes('RNCP') || label.includes('répertoire spécifique')) {
+  if (shown.includes('RNCP') || shown.includes('répertoire spécifique')) {
     return {
       background: 'var(--confiance-2-certificateur)',
       color: 'var(--blanc)',
     };
   }
-  if (label.includes('accrédité') || label.includes('enseignement supérieur')) {
+  if (shown.includes('accrédité') || shown.includes('enseignement supérieur')) {
     return {
       background: 'var(--confiance-4-etablissement)',
       color: 'var(--blanc)',
     };
   }
-  if (label.includes('Établissement scolaire')) {
+  if (shown.includes('Établissement scolaire')) {
     return {
       background: 'var(--confiance-1-institution)',
       color: 'var(--blanc)',
@@ -59,19 +72,22 @@ export function trustPillStyle(label: string): React.CSSProperties {
 interface ProofTrustPillProps {
   label: string | null;
   countryCode?: string | null;
+  isPhone?: boolean;
 }
 
-const ProofTrustPill: React.FC<ProofTrustPillProps> = ({ label, countryCode }) => {
+const ProofTrustPill: React.FC<ProofTrustPillProps> = ({ label, countryCode, isPhone }) => {
   if (!label) return null;
+  const shown = displayTrustLabel(label);
+  const caps = isPhone ? 'tel-libelle-capitales' : 'libelle-capitales';
   return (
     <span className="ppg-pill-row">
       {countryCode ? (
-        <span className="ppg-flag" title={countryCode} aria-label={countryCode}>
+        <span className={`ppg-flag ${caps}`} title={countryCode} aria-label={countryCode}>
           {countryCode}
         </span>
       ) : null}
       <span className="ppg-pill" style={trustPillStyle(label)}>
-        {label}
+        {shown}
       </span>
     </span>
   );

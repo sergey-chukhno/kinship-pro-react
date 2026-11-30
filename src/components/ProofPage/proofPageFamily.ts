@@ -12,11 +12,49 @@ export interface FamilyChrome {
   /** Contour des cases repères. */
   markerBorder: string;
   markerInk: string;
-  /** Bande téléphone (pleine / foncée quand applicable). */
+  /** Bande téléphone (pleine / foncée). */
   phoneBandFrom: string;
   phoneBandTo: string;
   phoneBandInk: string;
+  /** Grand bandeau (hero). */
+  heroFrom: string;
+  heroTo: string;
+  /** Titre / texte du grand bandeau. */
+  heroOn: string;
+  /**
+   * Dates du grand bandeau :
+   * --blanc-78 par défaut ;
+   * --blanc si bandeau formation-autre / confiance-2 / confiance-5 ;
+   * --texte-fort si bandeau confiance-3 / confiance-6 (tout le texte).
+   */
+  heroDatesOn: string;
   sealFamily: ProofFamily;
+}
+
+/**
+ * Encre du grand bandeau selon le token de couleur du bandeau (Patrick 30/11).
+ * Une ligne au même endroit que les couleurs de famille.
+ */
+export function heroInkForBandeau(
+  bandeauToken:
+    | 'formation-autre'
+    | 'confiance-2-certificateur'
+    | 'confiance-5-certifie-par'
+    | 'confiance-3-of-certifie'
+    | 'confiance-6-verifie'
+    | 'default'
+): { heroOn: string; heroDatesOn: string } {
+  if (bandeauToken === 'confiance-3-of-certifie' || bandeauToken === 'confiance-6-verifie') {
+    return { heroOn: 'var(--texte-fort)', heroDatesOn: 'var(--texte-fort)' };
+  }
+  if (
+    bandeauToken === 'formation-autre' ||
+    bandeauToken === 'confiance-2-certificateur' ||
+    bandeauToken === 'confiance-5-certifie-par'
+  ) {
+    return { heroOn: 'var(--blanc)', heroDatesOn: 'var(--blanc)' };
+  }
+  return { heroOn: 'var(--blanc)', heroDatesOn: 'var(--blanc-78)' };
 }
 
 function formatEndedDate(iso: string): string {
@@ -28,7 +66,8 @@ function formatEndedDate(iso: string): string {
 /** Étape 1 : chrome minimal par famille (contenu riche = étapes 2–6). */
 export function getFamilyChrome(family: ProofFamily): FamilyChrome {
   switch (family) {
-    case 'formation_certified':
+    case 'formation_certified': {
+      const ink = heroInkForBandeau('default');
       return {
         bandLabel: 'FORMATION PROFESSIONNELLE',
         bandSub: 'Organisme de formation certifié',
@@ -41,9 +80,14 @@ export function getFamilyChrome(family: ProofFamily): FamilyChrome {
         phoneBandFrom: 'var(--formation-reconnu)',
         phoneBandTo: 'var(--formation-reconnu-fonce)',
         phoneBandInk: 'var(--blanc)',
+        heroFrom: 'var(--formation-reconnu)',
+        heroTo: 'var(--formation-reconnu-fonce)',
+        ...ink,
         sealFamily: 'formation_certified',
       };
-    case 'formation_other':
+    }
+    case 'formation_other': {
+      const ink = heroInkForBandeau('formation-autre');
       return {
         bandLabel: 'Preuve Kinship · Formation',
         dateLine: (e) => `scellée le ${formatEndedDate(e)}`,
@@ -55,9 +99,14 @@ export function getFamilyChrome(family: ProofFamily): FamilyChrome {
         phoneBandFrom: 'var(--formation-autre)',
         phoneBandTo: 'var(--formation-autre-mot)',
         phoneBandInk: 'var(--blanc)',
+        heroFrom: 'var(--formation-autre)',
+        heroTo: 'var(--formation-autre-mot)',
+        ...ink,
         sealFamily: 'formation_other',
       };
-    case 'microcredential':
+    }
+    case 'microcredential': {
+      const ink = heroInkForBandeau('default');
       return {
         bandLabel: 'Microcertification',
         bandSub: 'au sens de la recommandation européenne (2022/C 243/02)',
@@ -70,9 +119,14 @@ export function getFamilyChrome(family: ProofFamily): FamilyChrome {
         phoneBandFrom: 'var(--mc-europe-bande-fin)',
         phoneBandTo: 'var(--or)',
         phoneBandInk: 'var(--blanc)',
+        heroFrom: 'var(--mc-europe-bande-fin)',
+        heroTo: 'var(--or)',
+        ...ink,
         sealFamily: 'microcredential',
       };
-    case 'project_enriched':
+    }
+    case 'project_enriched': {
+      const ink = heroInkForBandeau('default');
       return {
         bandLabel: 'Preuve Projet enrichie',
         dateLine: (e) => `clos le ${formatEndedDate(e)}`,
@@ -85,9 +139,14 @@ export function getFamilyChrome(family: ProofFamily): FamilyChrome {
         phoneBandFrom: 'var(--projet-enrichie-bande-debut)',
         phoneBandTo: 'var(--projet-enrichie-bande-fin)',
         phoneBandInk: 'var(--projet-enrichie-mot)',
+        heroFrom: 'var(--projet-enrichie-bande-debut)',
+        heroTo: 'var(--projet-enrichie-bande-fin)',
+        ...ink,
         sealFamily: 'project_enriched',
       };
-    case 'stage':
+    }
+    case 'stage': {
+      const ink = heroInkForBandeau('default');
       return {
         bandLabel: 'Preuve Kinship · Stage',
         dateLine: (e) => `clos le ${formatEndedDate(e)}`,
@@ -99,10 +158,15 @@ export function getFamilyChrome(family: ProofFamily): FamilyChrome {
         phoneBandFrom: 'var(--stage-bandeau-debut)',
         phoneBandTo: 'var(--stage-mot)',
         phoneBandInk: 'var(--blanc)',
+        heroFrom: 'var(--stage-bandeau-debut)',
+        heroTo: 'var(--stage-mot)',
+        ...ink,
         sealFamily: 'stage',
       };
+    }
     case 'project_basic':
-    default:
+    default: {
+      const ink = heroInkForBandeau('default');
       return {
         bandLabel: 'Preuve Projet',
         dateLine: (e) => `clos le ${formatEndedDate(e)}`,
@@ -114,8 +178,12 @@ export function getFamilyChrome(family: ProofFamily): FamilyChrome {
         phoneBandFrom: 'var(--confiance-4-etablissement)',
         phoneBandTo: 'var(--confiance-4-etablissement-fin)',
         phoneBandInk: 'var(--blanc)',
+        heroFrom: 'var(--confiance-4-etablissement)',
+        heroTo: 'var(--confiance-4-etablissement-fin)',
+        ...ink,
         sealFamily: 'project_basic',
       };
+    }
   }
 }
 
