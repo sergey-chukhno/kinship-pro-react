@@ -189,10 +189,57 @@ export const PROOF_PAGE_FIXTURES: Record<string, ProofPageResponse> = {
     proof_pdf_enabled: true,
     rights_page_enabled: true,
   },
-  /** Capture Patrick §8 — huit pastilles (proof_number se termine par PILLS) */
+  /** Capture Patrick §8 — huit pastilles + sans agrément (proof_number se termine par PILLS) */
   'demo-trust-pills': linkFixture({
     proof_number: 'PF·2027·FR·PILLS',
     title: 'Référence pastilles de confiance',
+  }),
+  /** Smoke §3 — famille formation_other (dates hero --blanc) */
+  'demo-formation-autre': linkFixture({
+    family: 'formation_other',
+    proof_number: 'PF·2027·FR·FAUTRE',
+    title: 'Atelier numérique de quartier',
+    organizations: [
+      {
+        ref: 'o1',
+        name: 'Maison de quartier Les Lilas',
+        role_label: 'Organisme de formation',
+        country_code: 'FR',
+        trust_level_at_closure: null,
+        trust_label: '✓ Association agréée — Agrément jeunesse et sports',
+        is_partner_without_account: false,
+        sector: 'Éducation populaire',
+        territory: 'Seine-Saint-Denis',
+      },
+    ],
+  }),
+  /** Smoke §3 — hero confiance-2 (encre --blanc) */
+  'demo-hero-c2': linkFixture({
+    proof_number: 'PF·2027·FR·HERO·C2',
+    title: 'Référence bandeau confiance-2',
+  }),
+  /** Smoke §3 — hero confiance-3 (encre --texte-fort) */
+  'demo-hero-c3': linkFixture({
+    proof_number: 'PF·2027·FR·HERO·C3',
+    title: 'Référence bandeau confiance-3',
+  }),
+  /** Smoke §3 — association avec agrément (pastille seule dans Cadre) */
+  'demo-association-agrement': linkFixture({
+    proof_number: 'PF·2027·FR·ASSOC',
+    title: 'Atelier association agréée',
+    organizations: [
+      {
+        ref: 'o1',
+        name: 'Association Les Chemins',
+        role_label: 'Association',
+        country_code: 'FR',
+        trust_level_at_closure: null,
+        trust_label: '✓ Association agréée — Agrément jeunesse et sports',
+        is_partner_without_account: false,
+        sector: 'Éducation populaire',
+        territory: 'Bouches-du-Rhône',
+      },
+    ],
   }),
 };
 

@@ -2,13 +2,14 @@ import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 're
 import { Link } from 'react-router-dom';
 import { ProofPageResponse } from '../../types/proofPage';
 import {
+  applySmokeHeroOverride,
   formatProofDateRange,
   formatRetentionDate,
   getFamilyChrome,
   splitProofNumber,
 } from './proofPageFamily';
 import ProofPageSeal from './ProofPageSeal';
-import ProofTrustPill, { TRUST_PILL_LABELS } from './ProofTrustPill';
+import ProofTrustPill, { TRUST_PILL_LABELS, TRUST_PILL_SANS_AGREMENT } from './ProofTrustPill';
 import './ProofPage.css';
 
 type TabId = 'cadre' | 'acteurs' | 'etapes' | 'preuves' | 'confiance';
@@ -90,7 +91,7 @@ const ProofPage: React.FC<ProofPageProps> = ({ data, backToMesPreuvesHref = '/pi
   const { proof, view } = data;
   const isHolder = view === 'holder';
   const isPhone = useIsPhone();
-  const chrome = getFamilyChrome(proof.family);
+  const chrome = applySmokeHeroOverride(getFamilyChrome(proof.family), proof.proof_number);
   const showPreuvesTab = !proof.proofs.empty;
   const tabs = useMemo(() => {
     const all: TabId[] = ['cadre', 'acteurs', 'etapes', 'preuves', 'confiance'];
@@ -204,13 +205,17 @@ const ProofPage: React.FC<ProofPageProps> = ({ data, backToMesPreuvesHref = '/pi
             </>
           )}
           {showAllTrustPills && (
-            <div className="ppg-pill-gallery" aria-label="Huit pastilles de confiance">
+            <div className="ppg-pill-gallery" aria-label="Pastilles de confiance">
               <h3 className={caps}>Pastilles (référence)</h3>
               {TRUST_PILL_LABELS.map((lab) => (
                 <div key={lab} className="ppg-pill-gallery-row">
                   <ProofTrustPill label={lab} countryCode="FR" isPhone={isPhone} />
                 </div>
               ))}
+              <h3 className={caps}>Association sans agrément</h3>
+              <div className="ppg-pill-gallery-row">
+                <ProofTrustPill label={TRUST_PILL_SANS_AGREMENT} countryCode="FR" isPhone={isPhone} />
+              </div>
             </div>
           )}
         </>

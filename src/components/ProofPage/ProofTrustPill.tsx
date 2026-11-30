@@ -8,9 +8,12 @@ export const TRUST_PILL_LABELS = [
   '⬡ Organisme certificateur RNCP',
   '✓ Organisme certificateur — répertoire spécifique',
   '⬡ Établissement accrédité par l’État — diplômes nationaux',
-  '✓ Certifié',
+  '✓ Association agréée — Agrément jeunesse et sports',
   '✓ Vérifié',
 ] as const;
+
+/** Smoke point 10 — cas sans agrément (affiche « ✓ Certifié »). */
+export const TRUST_PILL_SANS_AGREMENT = '✓ Association agréée —';
 
 /**
  * « ✓ Association agréée — [libellé] » ;
