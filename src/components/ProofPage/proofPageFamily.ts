@@ -16,6 +16,11 @@ export interface FamilyChrome {
   phoneBandFrom: string;
   phoneBandTo: string;
   phoneBandInk: string;
+  /**
+   * Couleur des dates du grand bandeau.
+   * --blanc-78 par défaut ; --blanc sur bandeaux formation-autre / confiance-2 / confiance-5.
+   */
+  heroDatesOn: string;
   sealFamily: ProofFamily;
 }
 
@@ -41,6 +46,7 @@ export function getFamilyChrome(family: ProofFamily): FamilyChrome {
         phoneBandFrom: 'var(--formation-reconnu)',
         phoneBandTo: 'var(--formation-reconnu-fonce)',
         phoneBandInk: 'var(--blanc)',
+        heroDatesOn: 'var(--blanc-78)',
         sealFamily: 'formation_certified',
       };
     case 'formation_other':
@@ -55,6 +61,7 @@ export function getFamilyChrome(family: ProofFamily): FamilyChrome {
         phoneBandFrom: 'var(--formation-autre)',
         phoneBandTo: 'var(--formation-autre-mot)',
         phoneBandInk: 'var(--blanc)',
+        heroDatesOn: 'var(--blanc)',
         sealFamily: 'formation_other',
       };
     case 'microcredential':
@@ -70,6 +77,7 @@ export function getFamilyChrome(family: ProofFamily): FamilyChrome {
         phoneBandFrom: 'var(--mc-europe-bande-fin)',
         phoneBandTo: 'var(--or)',
         phoneBandInk: 'var(--blanc)',
+        heroDatesOn: 'var(--blanc-78)',
         sealFamily: 'microcredential',
       };
     case 'project_enriched':
@@ -85,6 +93,7 @@ export function getFamilyChrome(family: ProofFamily): FamilyChrome {
         phoneBandFrom: 'var(--projet-enrichie-bande-debut)',
         phoneBandTo: 'var(--projet-enrichie-bande-fin)',
         phoneBandInk: 'var(--projet-enrichie-mot)',
+        heroDatesOn: 'var(--blanc-78)',
         sealFamily: 'project_enriched',
       };
     case 'stage':
@@ -99,6 +108,7 @@ export function getFamilyChrome(family: ProofFamily): FamilyChrome {
         phoneBandFrom: 'var(--stage-bandeau-debut)',
         phoneBandTo: 'var(--stage-mot)',
         phoneBandInk: 'var(--blanc)',
+        heroDatesOn: 'var(--blanc-78)',
         sealFamily: 'stage',
       };
     case 'project_basic':
@@ -114,6 +124,7 @@ export function getFamilyChrome(family: ProofFamily): FamilyChrome {
         phoneBandFrom: 'var(--confiance-4-etablissement)',
         phoneBandTo: 'var(--confiance-4-etablissement-fin)',
         phoneBandInk: 'var(--blanc)',
+        heroDatesOn: 'var(--blanc-78)',
         sealFamily: 'project_basic',
       };
   }

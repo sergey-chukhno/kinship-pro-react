@@ -1,4 +1,4 @@
-/* Kinship Design System tokens (Patrick 27/11) — importé tel quel, sans @font-face (fonts absentes du repo). */
+/* Kinship Design System tokens 30/11 (Patrick) — importé tel quel, sans @font-face. */
 /* Kinship — generated from tokens.json */
 :root, [data-theme="clair"] {
   --fond-page: #F3F6F5;
@@ -53,6 +53,7 @@
   --blanc-14: rgba(255,255,255,.14);
   --blanc-28: rgba(255,255,255,.28);
   --blanc-10: rgba(255,255,255,.10);
+  --blanc-78: rgba(255,255,255,.78);
   --coche: #7FD7B8;
   --corail: #F2704F;
   --corail-fonce: #D14E2C;
@@ -249,6 +250,8 @@
   --confiance-x: 7px;
   --verifier-y: 11px;
   --verifier-x: 16px;
+  --indisponible-espace-grand: 4rem;
+  --indisponible-espace: 2rem;
   --mini-bande-y: 3px;
   --mini-x: 9px;
   --mini-bandeau-haut: 7px;
@@ -304,6 +307,7 @@
   --largeur-telephone: 390px;
   --hauteur-telephone: 844px;
   --mesure-texte: 34.6em;
+  --bascule-telephone: 800px;
   --taille-avatar: 36px;
   --taille-avatar-structure: 52px;
   --taille-vignette: 46px;
@@ -317,6 +321,10 @@
   --taille-signature-tel: 22px;
   --taille-signature-poste: 24px;
   --taille-lien-partage: 38px;
+  --taille-qr-poste: 86px;
+  --taille-qr-tel: 96px;
+  --zone-toucher: 48px;
+  --indisponible-titre: 1.15rem;
   --trait-ligne: 1px;
   --trait-clair: 1.5px;
   --trait-diplome: 2.5px;
@@ -344,6 +352,7 @@
 .preuve-onglets { font-family: var(--font-inter); font-size: 14px; font-weight: 600; }
 .preuve-description { font-family: var(--font-inter); font-size: 13.5px; font-weight: 400; line-height: 1.45; }
 .preuve-plancher { font-family: var(--font-inter); font-size: 12.5px; font-weight: 400; line-height: 1.45; }
+.bande-famille { font-family: var(--font-inter); font-size: 12.5px; font-weight: 800; letter-spacing: 0.7px; }
 .tel-titre-preuve { font-family: var(--font-systeme); font-size: 20px; font-weight: 800; }
 .tel-valeur-repere { font-family: var(--font-systeme); font-size: 16px; font-weight: 800; }
 .tel-numero { font-family: var(--font-mono); font-size: 14.5px; font-weight: 700; }

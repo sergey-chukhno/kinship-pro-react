@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ProofPageResponse } from '../../types/proofPage';
 import {
@@ -46,15 +46,37 @@ function qrSrc(url: string, size: number): string {
   return `https://api.qrserver.com/v1/create-qr-code/?size=${size}x${size}&color=16255A&bgcolor=FFFFFF&data=${encodeURIComponent(url)}`;
 }
 
+/** Lit --bascule-telephone depuis tokens.css — aucun seuil numérique en dur. */
+function readBasculePx(): number | null {
+  if (typeof window === 'undefined') return null;
+  const raw = getComputedStyle(document.documentElement)
+    .getPropertyValue('--bascule-telephone')
+    .trim();
+  const n = parseFloat(raw);
+  return Number.isFinite(n) ? n : null;
+}
+
+function readTokenPx(name: string): number | null {
+  if (typeof window === 'undefined') return null;
+  const raw = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+  const n = parseFloat(raw);
+  return Number.isFinite(n) ? n : null;
+}
+
 function useIsPhone(): boolean {
-  const [phone, setPhone] = useState(
-    () => typeof window !== 'undefined' && window.matchMedia('(max-width: 520px)').matches
-  );
+  const [phone, setPhone] = useState(false);
   useEffect(() => {
-    const mq = window.matchMedia('(max-width: 520px)');
-    const onChange = () => setPhone(mq.matches);
-    mq.addEventListener('change', onChange);
-    return () => mq.removeEventListener('change', onChange);
+    const update = () => {
+      const px = readBasculePx();
+      if (px == null) {
+        setPhone(false);
+        return;
+      }
+      setPhone(window.innerWidth <= px);
+    };
+    update();
+    window.addEventListener('resize', update);
+    return () => window.removeEventListener('resize', update);
   }, []);
   return phone;
 }
@@ -91,7 +113,40 @@ const ProofPage: React.FC<ProofPageProps> = ({ data, backToMesPreuvesHref = '/pi
   const retention = formatRetentionDate(proof.trust.retention_expiry_at);
   const vUrl = verifyUrl(proof.proof_number);
   const numberParts = splitProofNumber(proof.proof_number);
-  const qrSize = 96;
+  const [qrSize, setQrSize] = useState(0);
+  useEffect(() => {
+    const token = isPhone ? '--taille-qr-tel' : '--taille-qr-poste';
+    setQrSize(readTokenPx(token) ?? 0);
+  }, [isPhone]);
+
+  const markersRef = useRef<HTMLDivElement>(null);
+  const [markersStack, setMarkersStack] = useState(false);
+
+  useLayoutEffect(() => {
+    if (!isPhone || proof.markers.length < 2) {
+      setMarkersStack(false);
+      return;
+    }
+    const el = markersRef.current;
+    if (!el) return;
+
+    const measure = () => {
+      el.classList.remove('ppg-markers-stack');
+      const kids = Array.from(el.children) as HTMLElement[];
+      if (kids.length === 0) {
+        setMarkersStack(false);
+        return;
+      }
+      const top0 = kids[0].offsetTop;
+      const wraps = kids.some((k) => k.offsetTop !== top0);
+      setMarkersStack(wraps);
+    };
+
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [isPhone, proof.markers]);
 
   const bandStyle: React.CSSProperties = isPhone
     ? {
@@ -111,15 +166,17 @@ const ProofPage: React.FC<ProofPageProps> = ({ data, backToMesPreuvesHref = '/pi
   const org =
     proof.organizations.find((o) => o.ref === proof.act.organization_ref) ?? proof.organizations[0];
 
+  const showFooterTop = !isHolder || showRights;
+
   const tabPanel = (
-    <div className="ppg-panel" role="tabpanel">
+    <div className="ppg-panel preuve-description" role="tabpanel">
       {activeTab === 'cadre' && (
         <>
-          <h3>Description</h3>
+          <h3 className="libelle-capitales">Description</h3>
           <p>{proof.description || '—'}</p>
           {org && (
             <>
-              <h3>La structure</h3>
+              <h3 className="libelle-capitales">La structure</h3>
               <p>
                 <strong>{org.name}</strong>
                 {org.role_label ? ` · ${org.role_label}` : ''}
@@ -127,16 +184,26 @@ const ProofPage: React.FC<ProofPageProps> = ({ data, backToMesPreuvesHref = '/pi
               <ProofTrustPill label={org.trust_label} countryCode={org.country_code} />
               {(org.sector || org.territory) && (
                 <p className="ppg-meta-line">
-                  {org.sector ? `Secteur · ${org.sector}` : ''}
+                  {org.sector ? (
+                    <>
+                      <span className="libelle-capitales">Secteur</span>
+                      {` · ${org.sector}`}
+                    </>
+                  ) : null}
                   {org.sector && org.territory ? ' · ' : ''}
-                  {org.territory ? `Territoire · ${org.territory}` : ''}
+                  {org.territory ? (
+                    <>
+                      <span className="libelle-capitales">Territoire</span>
+                      {` · ${org.territory}`}
+                    </>
+                  ) : null}
                 </p>
               )}
             </>
           )}
           {showAllTrustPills && (
             <div className="ppg-pill-gallery" aria-label="Huit pastilles de confiance">
-              <h3>Pastilles (référence)</h3>
+              <h3 className="libelle-capitales">Pastilles (référence)</h3>
               {TRUST_PILL_LABELS.map((lab) => (
                 <div key={lab} className="ppg-pill-gallery-row">
                   <ProofTrustPill label={lab} countryCode="FR" />
@@ -148,7 +215,7 @@ const ProofPage: React.FC<ProofPageProps> = ({ data, backToMesPreuvesHref = '/pi
       )}
       {activeTab === 'acteurs' && (
         <>
-          <h3>Qui a attesté</h3>
+          <h3 className="libelle-capitales">Qui a attesté</h3>
           <p>
             {proof.actors.participants_count} participant
             {proof.actors.participants_count === 1 ? '' : 's'}, jamais nommés
@@ -157,7 +224,7 @@ const ProofPage: React.FC<ProofPageProps> = ({ data, backToMesPreuvesHref = '/pi
       )}
       {activeTab === 'etapes' && (
         <>
-          <h3>Étapes</h3>
+          <h3 className="libelle-capitales">Étapes</h3>
           <p>
             Ouverture · {proof.timeline.opening.date}
             {proof.timeline.sessions
@@ -168,14 +235,14 @@ const ProofPage: React.FC<ProofPageProps> = ({ data, backToMesPreuvesHref = '/pi
       )}
       {activeTab === 'preuves' && (
         <>
-          <h3>Preuves</h3>
+          <h3 className="libelle-capitales">Preuves</h3>
           {proof.proofs.validation && <p>{proof.proofs.validation.label}</p>}
           <p>{proof.proofs.program.length} compétence(s) au programme (détail étape 2).</p>
         </>
       )}
       {activeTab === 'confiance' && (
         <>
-          <h3>Confiance</h3>
+          <h3 className="libelle-capitales">Confiance</h3>
           {showVerifyCta && <p>Vérifiable sans compte par son numéro</p>}
           {retention && (
             <>
@@ -212,7 +279,9 @@ const ProofPage: React.FC<ProofPageProps> = ({ data, backToMesPreuvesHref = '/pi
         )}
         <div className="ppg-hz-pills">
           <button type="button" className="ppg-hz-pill" disabled={sharingClosed}>
-            <img className="ppg-hz-icon" src={ICON_PERSONNE_PLUS} alt="" width={18} height={18} />
+            <span className="ppg-hz-icon-hit">
+              <img className="ppg-hz-icon" src={ICON_PERSONNE_PLUS} alt="" width={18} height={18} />
+            </span>
             <span className="ppg-hz-pill-text">
               <span className="ppg-hz-pill-main">Ajouter à un profil</span>
               <span className="ppg-hz-pill-sub">LinkedIn</span>
@@ -220,13 +289,17 @@ const ProofPage: React.FC<ProofPageProps> = ({ data, backToMesPreuvesHref = '/pi
           </button>
           {showEuropass && (
             <button type="button" className="ppg-hz-pill ppg-hz-pill-eu" disabled={sharingClosed}>
-              <img className="ppg-hz-icon" src={ICON_EXPORTER} alt="" width={18} height={18} />
+              <span className="ppg-hz-icon-hit">
+                <img className="ppg-hz-icon" src={ICON_EXPORTER} alt="" width={18} height={18} />
+              </span>
               <span className="ppg-hz-pill-main">Exporter vers Europass</span>
             </button>
           )}
           {showPdf && (
             <button type="button" className="ppg-hz-pill" disabled={sharingClosed}>
-              <img className="ppg-hz-icon" src={ICON_TELECHARGER} alt="" width={18} height={18} />
+              <span className="ppg-hz-icon-hit">
+                <img className="ppg-hz-icon" src={ICON_TELECHARGER} alt="" width={18} height={18} />
+              </span>
               <span className="ppg-hz-pill-main">Télécharger le PDF</span>
             </button>
           )}
@@ -251,10 +324,9 @@ const ProofPage: React.FC<ProofPageProps> = ({ data, backToMesPreuvesHref = '/pi
           </Link>
         )}
 
-        {/* ① Bande famille */}
         <div className="ppg-band" style={bandStyle}>
           {isPhone && <ProofPageSeal variant="band" family={chrome.sealFamily} />}
-          <span className="ppg-band-text">
+          <span className="ppg-band-text bande-famille">
             {chrome.bandLabel}
             {chrome.bandSub ? <span className="ppg-band-sub">{chrome.bandSub}</span> : null}
           </span>
@@ -269,12 +341,11 @@ const ProofPage: React.FC<ProofPageProps> = ({ data, backToMesPreuvesHref = '/pi
           </div>
         )}
 
-        {/* ② Grand bandeau */}
         <div className="ppg-hero">
           {!isPhone && <ProofPageSeal variant="hero" family={chrome.sealFamily} />}
           <div className="ppg-hero-text">
-            <h1>{proof.title}</h1>
-            <div className="ppg-hero-dates">
+            <h1 className={isPhone ? 'tel-titre-preuve' : 'preuve-titre'}>{proof.title}</h1>
+            <div className="ppg-hero-dates" style={{ color: chrome.heroDatesOn }}>
               {formatProofDateRange(proof.start_date, proof.end_date)}
               {' · '}
               {chrome.dateLine(proof.ended_at)}
@@ -282,7 +353,6 @@ const ProofPage: React.FC<ProofPageProps> = ({ data, backToMesPreuvesHref = '/pi
           </div>
         </div>
 
-        {/* ③ Titulaire */}
         <div
           className={`ppg-holder${
             proof.holder_state === 'masked' || proof.holder_state === 'erased' ? ' ppg-holder-soft' : ''
@@ -292,35 +362,40 @@ const ProofPage: React.FC<ProofPageProps> = ({ data, backToMesPreuvesHref = '/pi
             {holderInitials(proof.holder_display, proof.holder_state)}
           </div>
           <div>
-            <div className="ppg-holder-lab">Titulaire</div>
-            <div className="ppg-holder-nm">{proof.holder_display}</div>
+            <div className="ppg-holder-lab libelle-capitales">Titulaire</div>
+            <div className="ppg-holder-nm preuve-nom">{proof.holder_display}</div>
           </div>
         </div>
 
-        {/* ④ Repères */}
         {proof.markers.length >= 2 && (
-          <div className="ppg-markers">
+          <div
+            ref={markersRef}
+            className={`ppg-markers${markersStack ? ' ppg-markers-stack' : ''}`}
+          >
             {proof.markers.map((m) => (
               <div
                 key={`${m.label}-${m.value}`}
                 className="ppg-marker"
                 style={{ borderColor: chrome.markerBorder, color: chrome.markerInk }}
               >
-                <b>{m.value}</b>
-                <span>{m.label}</span>
+                <b className={isPhone ? 'tel-valeur-repere' : 'preuve-valeur-repere'}>{m.value}</b>
+                <span className="ppg-marker-lab">{m.label}</span>
               </div>
             ))}
           </div>
         )}
 
-        {/* ⑤ Vérification */}
         <div className="ppg-verify">
           <a href={vUrl} className="ppg-qr-frame" aria-label="Ouvrir la page de vérification">
-            <img className="ppg-qr" src={qrSrc(vUrl, qrSize)} alt="" width={qrSize} height={qrSize} />
+            {qrSize > 0 ? (
+              <img className="ppg-qr" src={qrSrc(vUrl, qrSize)} alt="" width={qrSize} height={qrSize} />
+            ) : (
+              <span className="ppg-qr" aria-hidden />
+            )}
           </a>
           <div className="ppg-verify-meta">
-            <div className="ppg-num-lab">Numéro</div>
-            <div className="ppg-num">
+            <div className="ppg-num-lab libelle-capitales">Numéro</div>
+            <div className={`ppg-num ${isPhone ? 'tel-numero' : 'preuve-numero'}`}>
               {isPhone && numberParts.line2 ? (
                 <>
                   <span className="ppg-num-l1">{numberParts.line1}</span>
@@ -331,7 +406,7 @@ const ProofPage: React.FC<ProofPageProps> = ({ data, backToMesPreuvesHref = '/pi
               )}
             </div>
             {showVerifyCta && (
-              <div className="ppg-verify-hint">
+              <div className={`ppg-verify-hint ${isPhone ? 'tel-texte' : 'preuve-plancher'}`}>
                 {isHolder ? 'Cliquer sur le QR code.' : 'Vérifiable sans compte.'}
               </div>
             )}
@@ -351,7 +426,7 @@ const ProofPage: React.FC<ProofPageProps> = ({ data, backToMesPreuvesHref = '/pi
         {showVerifyCta && isPhone && (
           <button
             type="button"
-            className="ppg-vbtn ppg-vbtn-block"
+            className="ppg-vbtn ppg-vbtn-block tel-bouton"
             onClick={() => {
               window.location.href = vUrl;
             }}
@@ -360,7 +435,6 @@ const ProofPage: React.FC<ProofPageProps> = ({ data, backToMesPreuvesHref = '/pi
           </button>
         )}
 
-        {/* ⑥ Onglets (poste) / accordéon (téléphone) */}
         {isPhone ? (
           <div className="ppg-accordion">
             <button
@@ -381,7 +455,7 @@ const ProofPage: React.FC<ProofPageProps> = ({ data, backToMesPreuvesHref = '/pi
                       type="button"
                       role="tab"
                       aria-selected={activeTab === id}
-                      className={`ppg-tab${activeTab === id ? ' on' : ''}`}
+                      className={`ppg-tab preuve-onglets${activeTab === id ? ' on' : ''}`}
                       onClick={() => setTab(id)}
                     >
                       {TAB_LABELS[id]}
@@ -401,7 +475,7 @@ const ProofPage: React.FC<ProofPageProps> = ({ data, backToMesPreuvesHref = '/pi
                   type="button"
                   role="tab"
                   aria-selected={activeTab === id}
-                  className={`ppg-tab${activeTab === id ? ' on' : ''}`}
+                  className={`ppg-tab preuve-onglets${activeTab === id ? ' on' : ''}`}
                   onClick={() => setTab(id)}
                 >
                   {TAB_LABELS[id]}
@@ -415,19 +489,19 @@ const ProofPage: React.FC<ProofPageProps> = ({ data, backToMesPreuvesHref = '/pi
         {holderZone}
 
         <footer className="ppg-footer">
-          <div className="ppg-footer-top">
-            {isHolder ? (
-              showRights ? (
+          {showFooterTop ? (
+            <div className="ppg-footer-top">
+              {isHolder ? (
                 <button type="button" className="ppg-footer-rights">
                   Exercer mes droits
                 </button>
               ) : (
-                <span />
-              )
-            ) : (
-              <p className="ppg-footer-shared">Cette page est partagée par la personne concernée.</p>
-            )}
-          </div>
+                <p className="ppg-footer-shared preuve-plancher">
+                  Cette page est partagée par la personne concernée.
+                </p>
+              )}
+            </div>
+          ) : null}
           <div className="ppg-footer-discover">
             <a href="https://kinshipedu.fr" target="_blank" rel="noopener noreferrer">
               Découvrir Kinship et créer votre espace — kinshipedu.fr ↗

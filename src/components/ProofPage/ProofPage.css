@@ -1,10 +1,10 @@
 @import '../../styles/kinship-tokens.css';
 
-/* Page preuve — tokens Design System (kinship-tokens.css) uniquement. */
+/* Page preuve — tokens Design System 30/11. Tailles texte via classes .preuve-* / .tel-*. */
 
 .ppg-page {
   min-height: 100vh;
-  background: var(--fond-page);
+  background: var(--fond-page-structure);
   font-family: var(--font-systeme);
   color: var(--texte-fort);
   padding: var(--page-haut) var(--page-cote) var(--page-bas);
@@ -14,11 +14,14 @@
 .ppg-page-phone {
   background: var(--blanc);
   padding: 0;
+  display: flex;
+  justify-content: center;
 }
 
 .ppg-page-phone .ppg-shell {
-  max-width: none;
-  margin: 0;
+  width: 100%;
+  max-width: var(--largeur-telephone);
+  margin: 0 auto;
   border-radius: 0;
   box-shadow: none;
   min-height: 100vh;
@@ -42,14 +45,16 @@
 .ppg-back {
   display: inline-flex;
   align-items: center;
-  min-height: 48px;
   margin: var(--tel-entre-12) var(--preuve-corps-x) 0;
   padding: 0 var(--mini-signe-texte);
-  font-size: var(--preuve-plancher);
-  font-size: 12.5px;
   font-weight: 800;
   color: var(--texte-fort);
   text-decoration: none;
+}
+
+.ppg-page-phone .ppg-back {
+  min-height: var(--zone-toucher);
+  margin-left: var(--tel-marge-preuve);
 }
 
 .ppg-band {
@@ -63,7 +68,6 @@
 
 .ppg-page-phone .ppg-band {
   margin: var(--tel-marge-bande) var(--tel-marge-bande) 0;
-  border-radius: var(--arrondi-tel-bande);
 }
 
 .ppg-band-k-wrap {
@@ -79,23 +83,14 @@
 }
 
 .ppg-band-k {
-  width: 14px;
-  height: 16px;
+  width: 70%;
+  height: 70%;
   display: block;
   object-fit: contain;
 }
 
-.ppg-band-text {
-  font-size: 12.5px;
-  font-weight: 800;
-  letter-spacing: 0.7px;
-  text-transform: uppercase;
-  line-height: 1.25;
-}
-
 .ppg-band-sub {
   display: block;
-  font-size: 12.5px;
   font-weight: 700;
   text-transform: none;
   letter-spacing: 0;
@@ -105,7 +100,6 @@
 
 .ppg-export {
   margin: var(--carte-af-lien) var(--preuve-corps-x) 0;
-  font-size: 12.5px;
   font-weight: 800;
   color: var(--or-fonce);
   display: flex;
@@ -114,20 +108,19 @@
 }
 
 .ppg-export-star {
-  width: 18px;
-  height: 18px;
+  width: var(--taille-picto-mini);
+  height: var(--taille-picto-mini);
   border-radius: var(--arrondi-avatar);
   border: var(--trait-ligne) solid var(--or);
   color: var(--or);
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  font-size: 11px;
   line-height: 1;
   flex-shrink: 0;
+  font-size: inherit;
 }
 
-/* Grand bandeau */
 .ppg-hero {
   margin: var(--page-entete-dessous) var(--preuve-corps-x) 0;
   border-radius: var(--arrondi-preuve-bandeau);
@@ -147,18 +140,12 @@
 }
 
 .ppg-hero h1 {
-  font-family: var(--font-systeme);
-  font-size: 34px;
-  font-weight: 800;
+  margin: 0;
   line-height: 1.15;
   color: var(--blanc);
-  margin: 0;
 }
 
 .ppg-hero-dates {
-  font-size: 13px;
-  /* 78 % blanc — pas d’équivalent exact dans tokens (--blanc-28 = 28 %) */
-  color: rgba(255, 255, 255, 0.78);
   margin-top: 6px;
 }
 
@@ -171,12 +158,10 @@
 }
 
 .ppg-page-phone .ppg-hero h1 {
-  font-size: 20px;
   color: var(--texte-fort);
 }
 
 .ppg-page-phone .ppg-hero-dates {
-  font-size: 12.5px;
   color: var(--texte-secondaire);
 }
 
@@ -190,6 +175,11 @@
   border-radius: var(--arrondi-preuve-bloc-max);
 }
 
+.ppg-page-phone .ppg-holder {
+  margin-left: var(--tel-marge-preuve);
+  margin-right: var(--tel-marge-preuve);
+}
+
 .ppg-av {
   width: var(--taille-avatar-structure);
   height: var(--taille-avatar-structure);
@@ -199,7 +189,6 @@
   justify-content: center;
   font-weight: 800;
   color: var(--blanc);
-  font-size: 15px;
   flex-shrink: 0;
   background: var(--formation-reconnu);
 }
@@ -216,17 +205,8 @@
 }
 
 .ppg-holder-lab {
-  font-size: 12.5px;
   color: var(--texte-secondaire);
   text-transform: uppercase;
-  letter-spacing: 0.5px;
-  font-weight: 800;
-}
-
-.ppg-holder-nm {
-  font-size: 18px;
-  font-weight: 700;
-  color: var(--texte-fort);
 }
 
 /* Repères — poste : valeur puis étiquette dessous */
@@ -248,25 +228,19 @@
 
 .ppg-marker b {
   display: block;
-  font-size: 20px;
-  font-weight: 800;
   color: inherit;
   line-height: 1.2;
 }
 
-.ppg-marker span {
+.ppg-marker-lab {
   display: block;
-  font-size: 12.5px;
   font-weight: 700;
   text-transform: uppercase;
   color: var(--texte-secondaire);
-  white-space: normal;
-  overflow: visible;
-  text-overflow: clip;
-  max-width: none;
+  letter-spacing: 0;
 }
 
-/* Téléphone : valeur + étiquette même ligne ; wrap naturel sans ellipsis */
+/* Téléphone : même ligne ; 3 côte à côte ou 3 empilés (jamais 2+1) */
 .ppg-page-phone .ppg-markers {
   margin-left: var(--tel-marge-preuve);
   margin-right: var(--tel-marge-preuve);
@@ -274,7 +248,7 @@
 }
 
 .ppg-page-phone .ppg-marker {
-  flex: 0 1 auto;
+  flex: 1 1 auto;
   width: auto;
   max-width: 100%;
   display: inline-flex;
@@ -284,15 +258,19 @@
   box-sizing: border-box;
 }
 
-.ppg-page-phone .ppg-marker b {
+.ppg-page-phone .ppg-marker b,
+.ppg-page-phone .ppg-marker-lab {
   display: inline;
-  font-size: 16px;
+  white-space: nowrap;
 }
 
-.ppg-page-phone .ppg-marker span {
-  display: inline;
-  font-size: 12.5px;
-  white-space: nowrap;
+.ppg-page-phone .ppg-markers-stack {
+  flex-direction: column;
+}
+
+.ppg-page-phone .ppg-markers-stack .ppg-marker {
+  flex: 1 1 100%;
+  width: 100%;
 }
 
 .ppg-verify {
@@ -306,6 +284,11 @@
   flex-wrap: wrap;
 }
 
+.ppg-page-phone .ppg-verify {
+  margin-left: var(--tel-marge-preuve);
+  margin-right: var(--tel-marge-preuve);
+}
+
 .ppg-qr-frame {
   display: inline-flex;
   padding: var(--carte-af-lien);
@@ -316,29 +299,27 @@
 }
 
 .ppg-qr {
-  width: 96px;
-  height: 96px;
+  width: var(--taille-qr-poste);
+  height: var(--taille-qr-poste);
   display: block;
   object-fit: contain;
 }
 
+.ppg-page-phone .ppg-qr {
+  width: var(--taille-qr-tel);
+  height: var(--taille-qr-tel);
+}
+
 .ppg-num-lab {
-  font-size: 12.5px;
   color: var(--texte-secondaire);
-  font-weight: 700;
   text-transform: uppercase;
 }
 
 .ppg-num {
-  font-family: var(--font-mono);
-  font-size: 15px;
-  font-weight: 700;
-  letter-spacing: 0.5px;
   color: var(--texte-fort);
 }
 
 .ppg-page-phone .ppg-num {
-  font-size: 14.5px;
   display: flex;
   flex-direction: column;
   line-height: 1.25;
@@ -350,18 +331,15 @@
 }
 
 .ppg-verify-hint {
-  font-size: 12.5px;
-  color: var(--texte-secondaire);
   margin-top: 4px;
+  color: var(--texte-secondaire);
 }
 
 .ppg-vbtn {
   margin-left: auto;
   border: none;
   border-radius: var(--arrondi-verifier);
-  min-height: 48px;
   padding: var(--verifier-y) var(--verifier-x);
-  font-size: 13px;
   font-weight: 800;
   color: var(--blanc);
   background: var(--texte-fort);
@@ -370,9 +348,14 @@
   font-family: inherit;
 }
 
+.ppg-page-phone .ppg-vbtn {
+  min-height: var(--zone-toucher);
+}
+
 .ppg-vbtn-block {
   margin: var(--tel-entre-10) var(--tel-marge-preuve) 0;
   width: calc(100% - (var(--tel-marge-preuve) * 2));
+  max-width: calc(var(--largeur-telephone) - (var(--tel-marge-preuve) * 2));
 }
 
 .ppg-tabs {
@@ -388,15 +371,16 @@
   flex: 1;
   text-align: center;
   padding: var(--preuve-onglets-y) var(--carte-af-lien);
-  min-height: 48px;
-  font-size: 14px;
-  font-weight: 600;
   color: var(--texte-secondaire);
   cursor: pointer;
   border: none;
   border-bottom: 2px solid transparent;
   background: transparent;
   font-family: inherit;
+}
+
+.ppg-page-phone .ppg-tab {
+  min-height: var(--zone-toucher);
 }
 
 .ppg-tab.on {
@@ -412,14 +396,13 @@
 
 .ppg-accordion-head {
   width: 100%;
-  min-height: 48px;
+  min-height: var(--zone-toucher);
   padding: var(--preuve-onglets-y) var(--preuve-corps-x);
   display: flex;
   justify-content: space-between;
   align-items: center;
   border: none;
   background: var(--fond-page-structure);
-  font-size: 14px;
   font-weight: 800;
   color: var(--texte-fort);
   font-family: inherit;
@@ -428,15 +411,12 @@
 
 .ppg-panel {
   padding: var(--panneau-y) var(--preuve-corps-x) var(--carte-af-lien);
-  font-size: 12.5px;
-  line-height: 1.55;
   color: var(--texte-fort);
 }
 
 .ppg-panel h3 {
-  font-size: 13.5px;
-  font-weight: 800;
   margin: 0 0 var(--carte-af-lien);
+  text-transform: uppercase;
 }
 
 .ppg-panel p {
@@ -464,17 +444,15 @@
 }
 
 .ppg-flag {
-  font-size: 11px;
-  font-weight: 700;
   color: var(--texte-secondaire);
   border: var(--trait-ligne) solid var(--ligne);
   border-radius: 4px;
   padding: 1px 5px;
+  text-transform: uppercase;
 }
 
 .ppg-pill {
   display: inline-block;
-  font-size: 12.5px;
   font-weight: 800;
   text-transform: uppercase;
   letter-spacing: 0.4px;
@@ -482,13 +460,17 @@
   padding: var(--confiance-y) var(--confiance-x);
 }
 
-/* Zone titulaire */
 .ppg-holder-zone {
   margin: var(--preuve-corps-y) var(--preuve-corps-x) 0;
   padding: var(--preuve-bloc-x-large);
   border: var(--trait-ligne) solid var(--ligne);
   border-radius: var(--arrondi-preuve-bloc-max);
   background: var(--blanc);
+}
+
+.ppg-page-phone .ppg-holder-zone {
+  margin-left: var(--tel-marge-preuve);
+  margin-right: var(--tel-marge-preuve);
 }
 
 .ppg-hz-row {
@@ -499,16 +481,18 @@
 
 .ppg-hz-btn {
   flex: 1;
-  min-height: 48px;
   padding: var(--tel-bloc-y-max) var(--preuve-bloc-x-large);
   border-radius: var(--arrondi-partager);
   border: var(--trait-ligne) solid var(--texte-fort);
   background: var(--texte-fort);
   color: var(--blanc);
   font-weight: 800;
-  font-size: 14px;
   font-family: inherit;
   cursor: pointer;
+}
+
+.ppg-page-phone .ppg-hz-btn {
+  min-height: var(--zone-toucher);
 }
 
 .ppg-hz-btn.ghost {
@@ -522,7 +506,6 @@
 }
 
 .ppg-hz-links {
-  font-size: 12.5px;
   font-weight: 700;
   color: var(--texte-secondaire);
   margin: var(--carte-af-lien) 0;
@@ -536,12 +519,10 @@
 }
 
 .ppg-hz-pill {
-  min-height: 48px;
   padding: var(--pastille-ronde-y) var(--pastille-ronde-x);
   border-radius: var(--arrondi-pastille-ronde);
   border: var(--trait-clair) solid var(--ligne);
   background: var(--fond-page-structure);
-  font-size: 12.5px;
   font-weight: 800;
   color: var(--texte-fort);
   font-family: inherit;
@@ -553,10 +534,25 @@
   line-height: 1.2;
 }
 
+.ppg-page-phone .ppg-hz-pill {
+  min-height: var(--zone-toucher);
+}
+
+.ppg-hz-icon-hit {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.ppg-page-phone .ppg-hz-icon-hit {
+  min-width: var(--zone-toucher);
+  min-height: var(--zone-toucher);
+}
+
 .ppg-hz-icon {
   flex-shrink: 0;
-  width: 18px;
-  height: 18px;
+  width: var(--taille-picto-mini);
+  height: var(--taille-picto-mini);
   display: block;
 }
 
@@ -567,7 +563,6 @@
 }
 
 .ppg-hz-pill-sub {
-  font-size: 12.5px;
   font-weight: 700;
   color: var(--texte-secondaire);
 }
@@ -585,16 +580,18 @@
 
 .ppg-hz-hint {
   margin-top: var(--carte-af-lien);
-  font-size: 12.5px;
   color: var(--texte-secondaire);
 }
 
-/* Pied — une ligne au-dessus de la phrase, une au-dessus de Découvrir (pas deux collées) */
 .ppg-footer {
   margin: var(--preuve-corps-y) var(--preuve-corps-x) var(--bloc-y);
-  font-size: 12.5px;
   color: var(--texte-secondaire);
   line-height: 1.5;
+}
+
+.ppg-page-phone .ppg-footer {
+  margin-left: var(--tel-marge-preuve);
+  margin-right: var(--tel-marge-preuve);
 }
 
 .ppg-footer-top {
@@ -606,22 +603,23 @@
 
 .ppg-footer-shared {
   margin: 0;
-  font-size: 12.5px;
   color: var(--texte-secondaire);
 }
 
 .ppg-footer-rights {
   display: inline-block;
-  min-height: 48px;
   padding: var(--carte-af-lien) 0;
   background: none;
   border: none;
   color: var(--texte-fort);
   font-weight: 800;
-  font-size: 12.5px;
   font-family: inherit;
   cursor: pointer;
   text-decoration: underline;
+}
+
+.ppg-page-phone .ppg-footer-rights {
+  min-height: var(--zone-toucher);
 }
 
 .ppg-footer-discover {
@@ -639,12 +637,16 @@
   color: var(--texte-fort);
   font-weight: 800;
   text-decoration: underline;
-  font-size: 12.5px;
+}
+
+.ppg-page-phone .ppg-footer-discover a {
+  min-height: var(--zone-toucher);
+  display: inline-flex;
+  align-items: center;
 }
 
 .ppg-footer-copy {
   color: var(--texte-secondaire);
-  font-size: 12.5px;
   white-space: nowrap;
 }
 
@@ -654,15 +656,15 @@
 
 .ppg-status {
   max-width: var(--largeur-espace-session);
-  margin: 4rem auto;
+  margin: var(--indisponible-espace-grand) auto;
   text-align: center;
-  padding: 2rem var(--page-entete-dessous);
+  padding: var(--indisponible-espace) var(--page-entete-dessous);
   background: var(--blanc);
   border-radius: var(--arrondi-bloc);
 }
 
 .ppg-status h1 {
-  font-size: 1.15rem;
+  font-size: var(--indisponible-titre);
   font-weight: 800;
   margin: 0 0 0.5rem;
   color: var(--texte-fort);
@@ -670,18 +672,15 @@
 
 .ppg-status p {
   color: var(--texte-secondaire);
-  font-size: 12.5px;
   margin: 0 0 1rem;
 }
 
 .ppg-retention {
   margin-top: var(--tel-entre-12);
-  font-size: 12.5px;
   color: var(--texte-fort);
 }
 
 .ppg-retention-note {
   margin-top: 6px;
-  font-size: 12.5px;
   color: var(--texte-secondaire);
 }
