@@ -167,33 +167,35 @@ const ProofPage: React.FC<ProofPageProps> = ({ data, backToMesPreuvesHref = '/pi
     proof.organizations.find((o) => o.ref === proof.act.organization_ref) ?? proof.organizations[0];
 
   const showFooterTop = !isHolder || showRights;
+  const caps = isPhone ? 'tel-libelle-capitales' : 'libelle-capitales';
+  const bandCaps = isPhone ? 'tel-bande-famille' : 'bande-famille';
 
   const tabPanel = (
     <div className="ppg-panel preuve-description" role="tabpanel">
       {activeTab === 'cadre' && (
         <>
-          <h3 className="libelle-capitales">Description</h3>
+          <h3 className={caps}>Description</h3>
           <p>{proof.description || '—'}</p>
           {org && (
             <>
-              <h3 className="libelle-capitales">La structure</h3>
+              <h3 className={caps}>La structure</h3>
               <p>
                 <strong>{org.name}</strong>
                 {org.role_label ? ` · ${org.role_label}` : ''}
               </p>
-              <ProofTrustPill label={org.trust_label} countryCode={org.country_code} />
+              <ProofTrustPill label={org.trust_label} countryCode={org.country_code} isPhone={isPhone} />
               {(org.sector || org.territory) && (
                 <p className="ppg-meta-line">
                   {org.sector ? (
                     <>
-                      <span className="libelle-capitales">Secteur</span>
+                      <span className={caps}>Secteur</span>
                       {` · ${org.sector}`}
                     </>
                   ) : null}
                   {org.sector && org.territory ? ' · ' : ''}
                   {org.territory ? (
                     <>
-                      <span className="libelle-capitales">Territoire</span>
+                      <span className={caps}>Territoire</span>
                       {` · ${org.territory}`}
                     </>
                   ) : null}
@@ -203,10 +205,10 @@ const ProofPage: React.FC<ProofPageProps> = ({ data, backToMesPreuvesHref = '/pi
           )}
           {showAllTrustPills && (
             <div className="ppg-pill-gallery" aria-label="Huit pastilles de confiance">
-              <h3 className="libelle-capitales">Pastilles (référence)</h3>
+              <h3 className={caps}>Pastilles (référence)</h3>
               {TRUST_PILL_LABELS.map((lab) => (
                 <div key={lab} className="ppg-pill-gallery-row">
-                  <ProofTrustPill label={lab} countryCode="FR" />
+                  <ProofTrustPill label={lab} countryCode="FR" isPhone={isPhone} />
                 </div>
               ))}
             </div>
@@ -215,7 +217,7 @@ const ProofPage: React.FC<ProofPageProps> = ({ data, backToMesPreuvesHref = '/pi
       )}
       {activeTab === 'acteurs' && (
         <>
-          <h3 className="libelle-capitales">Qui a attesté</h3>
+          <h3 className={caps}>Qui a attesté</h3>
           <p>
             {proof.actors.participants_count} participant
             {proof.actors.participants_count === 1 ? '' : 's'}, jamais nommés
@@ -224,7 +226,7 @@ const ProofPage: React.FC<ProofPageProps> = ({ data, backToMesPreuvesHref = '/pi
       )}
       {activeTab === 'etapes' && (
         <>
-          <h3 className="libelle-capitales">Étapes</h3>
+          <h3 className={caps}>Étapes</h3>
           <p>
             Ouverture · {proof.timeline.opening.date}
             {proof.timeline.sessions
@@ -235,14 +237,14 @@ const ProofPage: React.FC<ProofPageProps> = ({ data, backToMesPreuvesHref = '/pi
       )}
       {activeTab === 'preuves' && (
         <>
-          <h3 className="libelle-capitales">Preuves</h3>
+          <h3 className={caps}>Preuves</h3>
           {proof.proofs.validation && <p>{proof.proofs.validation.label}</p>}
           <p>{proof.proofs.program.length} compétence(s) au programme (détail étape 2).</p>
         </>
       )}
       {activeTab === 'confiance' && (
         <>
-          <h3 className="libelle-capitales">Confiance</h3>
+          <h3 className={caps}>Confiance</h3>
           {showVerifyCta && <p>Vérifiable sans compte par son numéro</p>}
           {retention && (
             <>
@@ -326,7 +328,7 @@ const ProofPage: React.FC<ProofPageProps> = ({ data, backToMesPreuvesHref = '/pi
 
         <div className="ppg-band" style={bandStyle}>
           {isPhone && <ProofPageSeal variant="band" family={chrome.sealFamily} />}
-          <span className="ppg-band-text bande-famille">
+          <span className={`ppg-band-text ${bandCaps}`}>
             {chrome.bandLabel}
             {chrome.bandSub ? <span className="ppg-band-sub">{chrome.bandSub}</span> : null}
           </span>
@@ -341,11 +343,29 @@ const ProofPage: React.FC<ProofPageProps> = ({ data, backToMesPreuvesHref = '/pi
           </div>
         )}
 
-        <div className="ppg-hero">
+        <div
+          className="ppg-hero"
+          style={
+            isPhone
+              ? undefined
+              : {
+                  background: `linear-gradient(135deg, ${chrome.heroFrom}, ${chrome.heroTo})`,
+                  color: chrome.heroOn,
+                }
+          }
+        >
           {!isPhone && <ProofPageSeal variant="hero" family={chrome.sealFamily} />}
           <div className="ppg-hero-text">
-            <h1 className={isPhone ? 'tel-titre-preuve' : 'preuve-titre'}>{proof.title}</h1>
-            <div className="ppg-hero-dates" style={{ color: chrome.heroDatesOn }}>
+            <h1
+              className={isPhone ? 'tel-titre-preuve' : 'preuve-titre'}
+              style={isPhone ? undefined : { color: chrome.heroOn }}
+            >
+              {proof.title}
+            </h1>
+            <div
+              className={`ppg-hero-dates${isPhone ? '' : ' preuve-dates'}`}
+              style={isPhone ? undefined : { color: chrome.heroDatesOn }}
+            >
               {formatProofDateRange(proof.start_date, proof.end_date)}
               {' · '}
               {chrome.dateLine(proof.ended_at)}
@@ -362,7 +382,7 @@ const ProofPage: React.FC<ProofPageProps> = ({ data, backToMesPreuvesHref = '/pi
             {holderInitials(proof.holder_display, proof.holder_state)}
           </div>
           <div>
-            <div className="ppg-holder-lab libelle-capitales">Titulaire</div>
+            <div className={`ppg-holder-lab ${caps}`}>Titulaire</div>
             <div className="ppg-holder-nm preuve-nom">{proof.holder_display}</div>
           </div>
         </div>
@@ -394,7 +414,7 @@ const ProofPage: React.FC<ProofPageProps> = ({ data, backToMesPreuvesHref = '/pi
             )}
           </a>
           <div className="ppg-verify-meta">
-            <div className="ppg-num-lab libelle-capitales">Numéro</div>
+            <div className={`ppg-num-lab ${caps}`}>Numéro</div>
             <div className={`ppg-num ${isPhone ? 'tel-numero' : 'preuve-numero'}`}>
               {isPhone && numberParts.line2 ? (
                 <>
@@ -414,7 +434,7 @@ const ProofPage: React.FC<ProofPageProps> = ({ data, backToMesPreuvesHref = '/pi
           {showVerifyCta && !isPhone && (
             <button
               type="button"
-              className="ppg-vbtn"
+              className="ppg-vbtn preuve-bouton"
               onClick={() => {
                 window.location.href = vUrl;
               }}

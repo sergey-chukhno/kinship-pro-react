@@ -128,6 +128,7 @@
   display: flex;
   gap: var(--preuve-sceau-titre);
   align-items: center;
+  /* Couleurs hero : inline depuis getFamilyChrome (formation-autre, confiance-*, etc.) */
   background: linear-gradient(135deg, var(--formation-reconnu), var(--formation-reconnu-fonce));
   color: var(--blanc);
 }
@@ -481,7 +482,7 @@
 
 .ppg-hz-btn {
   flex: 1;
-  padding: var(--tel-bloc-y-max) var(--preuve-bloc-x-large);
+  padding: var(--partager-y) var(--preuve-bloc-x-large);
   border-radius: var(--arrondi-partager);
   border: var(--trait-ligne) solid var(--texte-fort);
   background: var(--texte-fort);

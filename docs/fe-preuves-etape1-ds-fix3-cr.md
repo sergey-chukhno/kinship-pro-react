@@ -1,53 +1,53 @@
-# CR — Preuves étape 1 · correctif DS 3 (tokens 30/11 · points 1–2)
+# CR — Preuves étape 1 · correctif DS 3 (final)
 
 **Branche FE :** `feat/fe-preuves-etape1-ds-fix3`  
 **Base :** `origin/staging`  
-**Tokens :** `tokens.css` 30/11 (13 636 o) → [`src/styles/kinship-tokens.css`](../src/styles/kinship-tokens.css) sans `@font-face`  
-**Push :** **en attente** du `tokens.css` complété (§3 Patrick) — une seule poussée.
+**Tokens :** `tokens.css` complété Patrick 30/11 (14 204 o) → [`src/styles/kinship-tokens.css`](../src/styles/kinship-tokens.css) sans `@font-face`  
+**Merge :** **après GO Patrick**
 
 ---
 
-## Point 1 — nouveaux noms
+## Points 1–2 (rappel)
 
 | Demande | Fait |
 | --- | --- |
-| `--zone-toucher` téléphone only | OK — Partager/Montrer/accordéon/liens/icônes |
-| QR `--taille-qr-poste` / `--taille-qr-tel` | OK — lu depuis tokens (CSS + JS) |
-| Texte ≥ 12,5 · classes typo | OK — `.preuve-*` / `.tel-*` |
-| Dates `--blanc-78` ; `--blanc` formation-autre | OK — `heroDatesOn` par famille |
-| `--bascule-telephone` (pas de seuil en dur) | OK — `getComputedStyle` |
-| Colonne tél ≤ `--largeur-telephone` | OK |
-| 404/410 `--indisponible-*` | OK |
-| `.bande-famille` / `.libelle-capitales` | OK — unités repères sans letter-spacing |
+| `--zone-toucher` tél only | OK |
+| QR poste/tel | OK |
+| Typo classes · ≥ 12,5 | OK |
+| Bascule `--bascule-telephone` (pas de seuil en dur) | OK |
+| Colonne tél ≤ 390 | OK |
 | Fond poste `--fond-page-structure` | OK |
+| 404/410 `--indisponible-*` | OK |
+| Association → `✓ Certifié` si sans agrément | OK |
+| Pied holder sans droits : 1 ligne Découvrir | OK |
+| Repères tél : 3 ou stack | OK |
 
-## Point 2
+## Point 3 (+ précision dates)
 
 | Demande | Fait |
 | --- | --- |
-| Tailles via classes tokens | OK |
-| Association sans agrément → `✓ Certifié` | OK — `displayTrustLabel` |
-| Pied holder sans droits : une ligne Découvrir | OK — pas de `.ppg-footer-top` vide |
-| Repères tél : 3 côte à côte ou 3 empilés | OK — ResizeObserver + `.ppg-markers-stack` |
-| Mots §1.9 dans le code écrans | Voir table ci-dessous |
+| `.tel-libelle-capitales` / `.tel-bande-famille` | OK (poste : `.libelle-capitales` / `.bande-famille`) |
+| `.preuve-dates` · `.preuve-bouton` | OK |
+| `.preuve-numero` / `.tel-numero` letter-spacing 0,5 (tokens) | OK |
+| `.tel-numero-montrer` | Classe tokens prête — feuille « Montrer » (étape 4) pas encore UI |
+| `--partager-y` Partager/Montrer | OK |
+| Dates `--blanc-78` ; `--blanc` si formation-autre **ou** confiance-2 **ou** confiance-5 | OK — `heroInkForBandeau()` |
+| Confiance-3 / confiance-6 : tout en `--texte-fort` | OK — même helper |
 
 ## Mots §1.9 (code écrans Preuve)
 
-Périmètre : `src/components/ProofPage/*`, `ProofPageRoute.tsx`, fixtures preuve.
-
 | Mot | Résultat |
 | --- | --- |
-| badge | **0** en libellé affiché. Clé API `badge_label` présente dans fixtures/types (snake_case serveur, non rendue à l’écran) |
-| hash | **0** |
-| sha256 | **0** |
-| à vie | **0** |
-| Porteur | **0** |
-| Porteuse | **0** |
-| Stagiaire (devant un nom) | **0** |
-| Qualiopi | **0** |
-| Mixte | **0** |
+| badge | 0 affiché · clé API `badge_label` fixtures/types seulement |
+| hash | 0 |
+| sha256 | 0 |
+| à vie | 0 |
+| Porteur | 0 |
+| Porteuse | 0 |
+| Stagiaire (devant un nom) | 0 |
+| Qualiopi | 0 |
+| Mixte | 0 |
 
-## §3 — pas encore reçu
+## Suite
 
-Police capitales tél · tailles dates bandeau / « Vérifier » · espacement numéro · hauteur Partager/Montrer.  
-**Ne pas merger / ne pas pousser** tant que le tokens complété n’est pas intégré.
+GO Patrick → merge staging → smokes (1 capture / point) → **étape 2**.

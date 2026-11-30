@@ -72,15 +72,17 @@ export function trustPillStyle(label: string): React.CSSProperties {
 interface ProofTrustPillProps {
   label: string | null;
   countryCode?: string | null;
+  isPhone?: boolean;
 }
 
-const ProofTrustPill: React.FC<ProofTrustPillProps> = ({ label, countryCode }) => {
+const ProofTrustPill: React.FC<ProofTrustPillProps> = ({ label, countryCode, isPhone }) => {
   if (!label) return null;
   const shown = displayTrustLabel(label);
+  const caps = isPhone ? 'tel-libelle-capitales' : 'libelle-capitales';
   return (
     <span className="ppg-pill-row">
       {countryCode ? (
-        <span className="ppg-flag libelle-capitales" title={countryCode} aria-label={countryCode}>
+        <span className={`ppg-flag ${caps}`} title={countryCode} aria-label={countryCode}>
           {countryCode}
         </span>
       ) : null}

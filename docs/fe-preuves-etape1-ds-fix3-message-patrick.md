@@ -1,22 +1,20 @@
-# Message Patrick — correctif DS 3 · brouillon (à finaliser au push)
+# Message Patrick — correctif DS 3 final · à coller
 
 ---
 
 Patrick —
 
-Correctif **DS 3** (points 1–2) préparé sur `feat/fe-preuves-etape1-ds-fix3` avec ton **`tokens.css` du 30/11** (sans polices).
+Poussée **unique** correctif **étape 1 · DS 3** (points 1–3) sur `feat/fe-preuves-etape1-ds-fix3`.  
+Tokens : ton fichier complété (14 204 o), repris tel quel sans polices.  
+CR : `docs/fe-preuves-etape1-ds-fix3-cr.md`
 
-### Fait (1–2)
-- `--zone-toucher` téléphone only · QR poste/tel · typo classes · `--blanc-78` / `--blanc` par famille  
-- Bascule lue depuis `--bascule-telephone` (aucun seuil en dur) · colonne tél ≤ 390  
-- Fond poste `--fond-page-structure` · 404/410 `--indisponible-*` · `.bande-famille` / `.libelle-capitales`  
-- Pastille → `✓ Certifié` si association sans agrément  
-- Pied holder sans droits : une seule ligne au-dessus de Découvrir  
-- Repères tél : 3 côte à côte ou 3 empilés (jamais 2+1)  
-- Mots §1.9 : table dans le CR (0 en affichage ; `badge_label` = clé API seulement)
+### Fait
+- Points 1–2 déjà en place (toucher, QR, typo, bascule, fond, pied, repères, Certifié, mots §1.9)
+- §3 : `.tel-libelle-capitales` / `.tel-bande-famille` · `.preuve-dates` · `.preuve-bouton` · letter-spacing numéros · `--partager-y`
+- Dates / encre grand bandeau : `--blanc-78` par défaut ; `--blanc` pour formation-autre, confiance-2 et confiance-5 ; `--texte-fort` pour confiance-3 et confiance-6 (titre + dates) via `heroInkForBandeau`
+- `.tel-numero-montrer` : classe tokens prête (UI feuille Montrer = étape 4)
 
-### En attente pour pousser
-Les **4 points §3** + `tokens.css` complété — puis **une seule poussée** + CR final + captures après ton GO merge.
+**En attente de ton GO** avant merge staging · puis smokes (1 capture / point) · puis étape 2.
 
 Merci,  
 Rimma

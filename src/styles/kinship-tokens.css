@@ -1,4 +1,4 @@
-/* Kinship Design System tokens 30/11 (Patrick) — importé tel quel, sans @font-face. */
+/* Kinship Design System tokens 30/11 complété (§3) — importé tel quel, sans @font-face. */
 /* Kinship — generated from tokens.json */
 :root, [data-theme="clair"] {
   --fond-page: #F3F6F5;
@@ -348,14 +348,19 @@
 .preuve-titre-mc { font-family: var(--font-georgia); font-size: 34px; font-weight: 800; }
 .preuve-valeur-repere { font-family: var(--font-inter); font-size: 20px; font-weight: 800; }
 .preuve-nom { font-family: var(--font-inter); font-size: 18px; font-weight: 700; }
-.preuve-numero { font-family: var(--font-mono); font-size: 15px; font-weight: 700; }
+.preuve-numero { font-family: var(--font-mono); font-size: 15px; font-weight: 700; letter-spacing: 0.5px; }
 .preuve-onglets { font-family: var(--font-inter); font-size: 14px; font-weight: 600; }
 .preuve-description { font-family: var(--font-inter); font-size: 13.5px; font-weight: 400; line-height: 1.45; }
+.preuve-dates { font-family: var(--font-inter); font-size: 13px; font-weight: 400; }
+.preuve-bouton { font-family: var(--font-inter); font-size: 13px; font-weight: 800; }
 .preuve-plancher { font-family: var(--font-inter); font-size: 12.5px; font-weight: 400; line-height: 1.45; }
 .bande-famille { font-family: var(--font-inter); font-size: 12.5px; font-weight: 800; letter-spacing: 0.7px; }
+.tel-libelle-capitales { font-family: var(--font-systeme); font-size: 12.5px; font-weight: 800; letter-spacing: 0.4px; }
+.tel-bande-famille { font-family: var(--font-systeme); font-size: 12.5px; font-weight: 800; letter-spacing: 0.7px; }
 .tel-titre-preuve { font-family: var(--font-systeme); font-size: 20px; font-weight: 800; }
 .tel-valeur-repere { font-family: var(--font-systeme); font-size: 16px; font-weight: 800; }
-.tel-numero { font-family: var(--font-mono); font-size: 14.5px; font-weight: 700; }
+.tel-numero { font-family: var(--font-mono); font-size: 14.5px; font-weight: 700; letter-spacing: 0.5px; }
+.tel-numero-montrer { font-family: var(--font-mono); font-size: 15px; font-weight: 700; letter-spacing: 0.6px; }
 .tel-bouton { font-family: var(--font-systeme); font-size: 13px; font-weight: 800; }
 .tel-texte { font-family: var(--font-systeme); font-size: 12.5px; font-weight: 400; line-height: 1.45; }
 .mini-titre { font-family: var(--font-inter); font-size: 11.5px; font-weight: 800; }
