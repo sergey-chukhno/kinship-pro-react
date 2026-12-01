@@ -8,6 +8,14 @@ import {
   getFamilyChrome,
   splitProofNumber,
 } from './proofPageFamily';
+import {
+  countFormationProofs,
+  formatEscoLine,
+  formatShortDate,
+  isFormationFamily,
+  partnerOrgName,
+  resolveActOrganization,
+} from './proofPageFormation';
 import ProofPageSeal from './ProofPageSeal';
 import ProofTrustPill, { TRUST_PILL_LABELS, TRUST_PILL_SANS_AGREMENT } from './ProofTrustPill';
 import './ProofPage.css';
@@ -172,8 +180,13 @@ const ProofPage: React.FC<ProofPageProps> = ({ data, backToMesPreuvesHref = '/pi
           color: chrome.cssVarInk,
         };
 
-  const org =
-    proof.organizations.find((o) => o.ref === proof.act.organization_ref) ?? proof.organizations[0];
+  const org = resolveActOrganization(proof);
+  const showFormationAct = isFormationFamily(proof.family) && Boolean(org);
+  const partnerSansCompte = proof.organizations.find((o) => o.is_partner_without_account) ?? null;
+  const preuvesCount = countFormationProofs(proof);
+  const preuvesTitle = isHolder
+    ? `Vos preuves dans cette formation · ${preuvesCount}`
+    : `Preuves obtenues dans cette formation · ${preuvesCount}`;
 
   const showFooterTop = !isHolder || showRights;
   const caps = isPhone ? 'tel-libelle-capitales' : 'libelle-capitales';
@@ -231,34 +244,127 @@ const ProofPage: React.FC<ProofPageProps> = ({ data, backToMesPreuvesHref = '/pi
       {activeTab === 'acteurs' && (
         <>
           <h3 className={caps}>Qui a attesté</h3>
+          {proof.actors.trainers.map((t, i) => (
+            <p key={`${t.organization_ref}-${i}`}>
+              {proof.actors.trainer_names_shown && t.full_name
+                ? `${t.full_name} · ${t.job_title}`
+                : t.job_title}
+            </p>
+          ))}
           <p>
             {proof.actors.participants_count} participant
-            {proof.actors.participants_count === 1 ? '' : 's'}, jamais nommés
+            {proof.actors.participants_count === 1 ? '' : 's'} — comptés, jamais nommés sur une page
+            partagée.
           </p>
+          {proof.jury_line && (
+            <p>
+              ✓ Réussite validée par le jury — {proof.jury_line.full_name}, {proof.jury_line.job_title}
+            </p>
+          )}
+          {proof.partner_lines.map((pl, i) => (
+            <p key={`${pl.full_name}-${i}`}>
+              ✓ Co-attestée par {pl.full_name}, {pl.job_title},{' '}
+              {partnerOrgName(proof, pl.organization_ref)}
+            </p>
+          ))}
+          {partnerSansCompte && (
+            <p className="ppg-partner-orphan">
+              <strong>{partnerSansCompte.name}</strong>
+              {partnerSansCompte.role_label ? ` · ${partnerSansCompte.role_label}` : ''}
+            </p>
+          )}
         </>
       )}
       {activeTab === 'etapes' && (
         <>
           <h3 className={caps}>Étapes</h3>
           <p>
-            Ouverture · {proof.timeline.opening.date}
-            {proof.timeline.sessions
-              ? ` · Présence : ${proof.timeline.sessions.attended} séances sur ${proof.timeline.sessions.total}`
-              : ''}
+            <strong>Ouverture de la formation</strong>
+            {' · '}
+            {formatShortDate(proof.timeline.opening.date)}
+          </p>
+          <p className="ppg-meta-line">déclarée par le formateur responsable</p>
+          {proof.timeline.sessions && (
+            <p>
+              {proof.timeline.sessions.total} séances ·{' '}
+              {isHolder ? 'Votre présence' : 'Présence'} : {proof.timeline.sessions.attended} séances
+              sur {proof.timeline.sessions.total}
+            </p>
+          )}
+          <p>
+            <strong>Clôture — la preuve est scellée</strong>
           </p>
         </>
       )}
       {activeTab === 'preuves' && (
         <>
-          <h3 className={caps}>Preuves</h3>
-          {proof.proofs.validation && <p>{proof.proofs.validation.label}</p>}
-          <p>{proof.proofs.program.length} compétence(s) au programme (détail étape 2).</p>
+          <h3 className={caps}>{preuvesTitle}</h3>
+          {proof.proofs.validation && (
+            <div className="ppg-proof-row">
+              <p>
+                ✓ {proof.proofs.validation.label}
+                {' · '}
+                Preuve Kinship · {formatShortDate(proof.proofs.validation.date)}
+              </p>
+              <Link className="ppg-open-link" to={proof.proofs.validation.open_path}>
+                Ouvrir ↗
+              </Link>
+            </div>
+          )}
+          {proof.proofs.program.length > 0 && (
+            <>
+              <h3 className={caps}>Compétences · {proof.proofs.program.length}</h3>
+              {proof.proofs.program.map((item) => (
+                <div key={item.open_path} className="ppg-proof-row">
+                  <p>
+                    <strong>{item.badge_label}</strong>
+                    {item.date ? ` · ${formatShortDate(item.date)}` : ''}
+                  </p>
+                  {item.esco && (
+                    <p className="ppg-meta-line">
+                      {item.esco.uri ? (
+                        <a href={item.esco.uri} target="_blank" rel="noopener noreferrer">
+                          {formatEscoLine(item.esco)} ↗
+                        </a>
+                      ) : (
+                        formatEscoLine(item.esco)
+                      )}
+                    </p>
+                  )}
+                  <Link className="ppg-open-link" to={item.open_path}>
+                    Ouvrir ↗
+                  </Link>
+                </div>
+              ))}
+            </>
+          )}
+          {proof.proofs.presences && proof.proofs.presences.count > 0 && (
+            <>
+              <h3 className={caps}>Présences · {proof.proofs.presences.count}</h3>
+              {proof.proofs.presences.items.map((item) => (
+                <div key={item.open_path} className="ppg-proof-row">
+                  <p>{formatShortDate(item.date)}</p>
+                  <Link className="ppg-open-link" to={item.open_path}>
+                    Ouvrir ↗
+                  </Link>
+                </div>
+              ))}
+            </>
+          )}
+          {isHolder && proof.proofs.results_note && (
+            <p className="ppg-results-note">{proof.proofs.results_note}</p>
+          )}
         </>
       )}
       {activeTab === 'confiance' && (
         <>
-          <h3 className={caps}>Confiance</h3>
+          <h3 className={caps}>Le cadre de la preuve</h3>
+          <p>Attestée par la structure qui a dispensé la formation</p>
+          <p>Chaque preuve s’ouvre séparément</p>
           {showVerifyCta && <p>Vérifiable sans compte par son numéro</p>}
+          {proof.trust.certified_training_org && (
+            <p>Organisme de formation certifié — vérifié sur pièce</p>
+          )}
           {retention && (
             <>
               <p className="ppg-retention">
@@ -399,6 +505,29 @@ const ProofPage: React.FC<ProofPageProps> = ({ data, backToMesPreuvesHref = '/pi
             <div className="ppg-holder-nm preuve-nom">{proof.holder_display}</div>
           </div>
         </div>
+
+        {showFormationAct && org && (
+          <div className="ppg-acte">
+            <div className="ppg-acte-line">
+              <span>Formation dispensée par {org.name}</span>
+              <ProofTrustPill label={org.trust_label} countryCode={org.country_code} isPhone={isPhone} />
+            </div>
+            {proof.jury_line ? (
+              <p className="ppg-acte-sub">
+                ✓ Réussite validée par le jury — {proof.jury_line.full_name},{' '}
+                {proof.jury_line.job_title}
+              </p>
+            ) : proof.attestation_label ? (
+              <p className="ppg-acte-sub">{proof.attestation_label}</p>
+            ) : null}
+            {proof.partner_lines.map((pl, i) => (
+              <p key={`${pl.full_name}-acte-${i}`} className="ppg-acte-sub">
+                ✓ Co-attestée par {pl.full_name}, {pl.job_title},{' '}
+                {partnerOrgName(proof, pl.organization_ref)}
+              </p>
+            ))}
+          </div>
+        )}
 
         {proof.markers.length >= 2 && (
           <div
