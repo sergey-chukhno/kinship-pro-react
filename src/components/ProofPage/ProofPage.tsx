@@ -131,8 +131,15 @@ const ProofPage: React.FC<ProofPageProps> = ({ data, backToMesPreuvesHref = '/pi
     const el = markersRef.current;
     if (!el) return;
 
+    /**
+     * Mesure en mode rangée ; si wrap → empile.
+     * Important : ré-appliquer la classe DOM tout de suite après mesure —
+     * sinon ResizeObserver retire le stack puis setState(true) no-op et le 2+1 reste.
+     */
     const measure = () => {
       el.classList.remove('ppg-markers-stack');
+      // Force reflow avant lecture des offsetTop.
+      void el.offsetHeight;
       const kids = Array.from(el.children) as HTMLElement[];
       if (kids.length === 0) {
         setMarkersStack(false);
@@ -140,6 +147,7 @@ const ProofPage: React.FC<ProofPageProps> = ({ data, backToMesPreuvesHref = '/pi
       }
       const top0 = kids[0].offsetTop;
       const wraps = kids.some((k) => k.offsetTop !== top0);
+      if (wraps) el.classList.add('ppg-markers-stack');
       setMarkersStack(wraps);
     };
 

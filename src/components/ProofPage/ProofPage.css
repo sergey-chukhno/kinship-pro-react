@@ -267,11 +267,13 @@
 
 .ppg-page-phone .ppg-markers-stack {
   flex-direction: column;
+  flex-wrap: nowrap;
 }
 
 .ppg-page-phone .ppg-markers-stack .ppg-marker {
-  flex: 1 1 100%;
+  flex: 0 0 auto;
   width: 100%;
+  max-width: 100%;
 }
 
 .ppg-verify {
