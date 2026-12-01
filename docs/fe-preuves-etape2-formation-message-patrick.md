@@ -1,13 +1,10 @@
-# Message Patrick — étape 2 Formation
+# Message Patrick — smokes étape 2 PASS
 
-Patrick — poussée **étape 2 · Preuve Formation** prête.
+Patrick — smokes **étape 2 · Formation** (fixtures staging) terminés. **PASS** (13/13) · téléphone compris. Captures jointes.
 
-- Ligne d’acte + jury / partenaire (avec et sans)
-- Onglets Acteurs · Étapes · Preuves · Confiance
-- « Ouvrir ↗ » → page nested **sans partage**
-- Fixtures smoke §2.3 (certifié, autre, formateur nommé, orphelin, séances, niveau…)
+Noté pour Confiance : « vérifié sur pièce » = donnée `certified_training_org` ; seul « Vérifiable sans compte… » sous interrupteur (confirmé smoke #11).
 
 CR : `docs/fe-preuves-etape2-formation-cr.md`  
 Smokes : `docs/fe-preuves-etape2-formation-smokes-cr.md`
 
-**En attente de ton GO** avant merge staging · puis smokes (1 capture / point + tél).
+J’enchaîne : **branchement API Sergey** + re-smokes sur ses données · **puis** étape 3.
