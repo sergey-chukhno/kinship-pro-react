@@ -1,8 +1,8 @@
 # CR — Preuves étape 2 · Formation
 
-**Branche :** `feat/fe-preuves-etape2-formation`  
+**Branche :** `feat/fe-preuves-etape2-formation` → mergée staging `#530`  
 **Base :** `origin/staging` (post DS3 / fixtures / markers-stack)  
-**Merge :** après GO Patrick
+**Smokes fixtures :** 01/12 — **PASS** (voir `fe-preuves-etape2-formation-smokes-cr.md`)
 
 ## Contenu
 
@@ -12,22 +12,16 @@
 | Acteurs | Formateur (nom ou fonction) · participants jamais nommés · jury/partenaire · orphelin sans pastille |
 | Étapes | Ouverture · séances si suivies · clôture scellée |
 | Preuves | Titre · Réussite validée + Ouvrir · Compétences · ESCO · Présences · note holder only |
-| Confiance | Cadre de la preuve + OF certifié si flag · rétention |
+| Confiance | Cadre de la preuve + OF certifié si `certified_training_org` (pas d’interrupteur) · « Vérifiable… » sous interrupteur seul · rétention |
 | Ouvrir ↗ | Route `/proof/:token/p/:sub` · page sans partage |
-| Familles | `formation_certified` + `formation_other` (chrome étape 1) |
+| Familles | `formation_certified` + `formation_other` |
 
-## Fichiers
+## Précision Patrick (Confiance)
 
-- `src/components/ProofPage/proofPageFormation.ts`
-- `src/components/ProofPage/ProofPage.tsx` / `.css`
-- `src/components/ProofPage/ProofNestedOpen.tsx`
-- `src/data/proofPageFixtures.ts`
-- `src/App.tsx`
-
-## Hors scope
-
-Microcertif · partage / Mes preuves · API Sergey réelle.
+« Organisme de formation certifié — vérifié sur pièce » suit les **données** ; seul « Vérifiable sans compte par son numéro » est sous interrupteur. Confirmé au smoke #11.
 
 ## Suite
 
-GO Patrick → merge staging → smokes §2.3 → étape 3.
+1. Brancher la page sur l’API Sergey (staging)  
+2. Re-smokes sur ses données  
+3. Puis **étape 3** (microcertif)
