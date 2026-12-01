@@ -210,6 +210,67 @@
   text-transform: uppercase;
 }
 
+/* Ligne d’acte Formation (étape 2) */
+.ppg-acte {
+  margin: var(--page-entete-dessous) var(--preuve-corps-x) 0;
+}
+
+.ppg-page-phone .ppg-acte {
+  margin-left: var(--tel-marge-preuve);
+  margin-right: var(--tel-marge-preuve);
+}
+
+.ppg-acte-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--tel-entre-8);
+}
+
+.ppg-acte-sub {
+  margin: 6px 0 0;
+  color: var(--texte-fort);
+}
+
+.ppg-proof-row {
+  margin: 0 0 var(--tel-entre-12);
+  padding-bottom: var(--tel-entre-8);
+  border-bottom: var(--trait-ligne) solid var(--ligne);
+}
+
+.ppg-proof-row:last-child {
+  border-bottom: none;
+}
+
+.ppg-open-link {
+  display: inline-block;
+  margin-top: 4px;
+  font-weight: 700;
+  color: var(--texte-fort);
+  text-decoration: underline;
+}
+
+.ppg-results-note {
+  margin-top: var(--tel-entre-12);
+  padding: var(--tel-entre-10);
+  background: var(--fond-page-structure);
+  border-radius: var(--arrondi-preuve-bloc-min);
+}
+
+.ppg-partner-orphan {
+  margin-top: var(--tel-entre-12);
+  text-align: center;
+}
+
+.ppg-nested {
+  padding: var(--preuve-corps-y) var(--preuve-corps-x);
+}
+
+.ppg-nested-note {
+  margin-top: var(--tel-entre-12);
+  color: var(--texte-secondaire);
+}
+
 /* Repères — poste : valeur puis étiquette dessous */
 .ppg-markers {
   display: flex;
