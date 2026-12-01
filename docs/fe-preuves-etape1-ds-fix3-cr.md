@@ -50,4 +50,5 @@
 
 ## Suite
 
-GO Patrick → merge staging → smokes (1 capture / point) → **étape 2**.
+Mergé staging `#527` · fixtures `#528` · fix repères `#529`.  
+Smokes staging **PASS** — CR final : `docs/fe-preuves-etape1-ds3-final-cr.md` → **GO étape 2**.

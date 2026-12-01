@@ -1,6 +1,6 @@
 # CR smokes — Preuves étape 1 · correctif DS 3
 
-**Statut :** smokes staging 30/11–01/12 — **1 FAIL** (#9) → correctif `feat/fe-preuves-markers-stack`.
+**Statut :** smokes staging 30/11–01/12 — **PASS** (15/15) · re-smoke #9 OK après `#529`.
 
 **Base URL :** `kinship-pro-react-env-staging-sergeychukhno-3185s-projects.vercel.app`  
 **Fixtures :** `REACT_APP_PROOF_PAGE_FIXTURES=1`
@@ -15,7 +15,7 @@
 | 6 | Colonne tél ≤ 390 | viewport phone | **PASS** |
 | 7 | Fond `--fond-page-structure` | poste | **PASS** — `#F3F5FA` |
 | 8 | Pied holder 1 ligne | `demo-holder` | **PASS** |
-| 9 | Repères 3 ou stack | `demo-link` tél | **FAIL** → 2+1 (bug mesure stack) · fix poussé |
+| 9 | Repères 3 ou stack | `demo-link` / `demo-flags-on` tél | **PASS** — 3 empilés · `ppg-markers-stack` (après `#529`) |
 | 10 | Association **avec** agrément + `✓ Certifié` (sans) | `demo-trust-pills` | **PASS** |
 | 11 | 404 / 410 indisponible-* | `token-inconnu` / `demo-gone` | **PASS** |
 | 12 | Mots §1.9 | CR technique | **PASS** |
@@ -23,10 +23,18 @@
 | 14 | Hero confiance-2 · encre `--blanc` | `demo-hero-c2` | **PASS** |
 | 15 | Hero confiance-3 · encre `--texte-fort` | `demo-hero-c3` | **PASS** |
 
-## Re-smoke #9 (après merge fix)
+## Note #9
 
-`/proof/demo-link` @390 → **3 empilés** (ou 3 en ligne) — **jamais 2+1**.
+Premier smoke : FAIL 2+1. Cause : mesure ResizeObserver retirait la classe stack sans la remettre. Fix `#529` · re-smoke 01/12 **PASS**.
 
-## Cause #9
+## URLs fixtures
 
-`ResizeObserver` retirait `ppg-markers-stack` pour mesurer ; `setMarkersStack(true)` no-op si déjà true → classe absente du DOM → wrap 2+1 figé.
+| Token | Rôle |
+| --- | --- |
+| `/proof/demo-link` | Socle + dates + repères |
+| `/proof/demo-holder` | Pied titulaire |
+| `/proof/demo-flags-on` | Zone toucher + flags |
+| `/proof/demo-trust-pills` | 8 pastilles + sans agrément |
+| `/proof/demo-formation-autre` | Hero formation-autre |
+| `/proof/demo-hero-c2` / `demo-hero-c3` | Confiance-2 / -3 |
+| `/proof/demo-gone` · `token-inconnu` | 410 / 404 |
