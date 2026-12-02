@@ -26,7 +26,7 @@ import {
   ProofTimeline,
   ProofTrust,
 } from '../types/proofPage';
-import { allowProofPageFixtures } from '../utils/proofPageEnv';
+import { allowProofPageFixtures, isDemoProofToken } from '../utils/proofPageEnv';
 
 export const USE_PROOF_PAGE_API = process.env.REACT_APP_PROOF_PAGE_API === '1';
 
@@ -321,8 +321,25 @@ function mapHttpError(err: unknown): never {
   throw err;
 }
 
+function loadFixtureByToken(token: string): ProofPageResponse {
+  if (!allowProofPageFixtures()) {
+    throw new ProofPageNotFoundError();
+  }
+  if (isProofPageGoneFixtureToken(token)) {
+    throw new ProofPageGoneError();
+  }
+  const fixture = getProofPageFixtureByToken(token);
+  if (!fixture) throw new ProofPageNotFoundError();
+  return normalizeProofPageResponse(fixture);
+}
+
 /** GET /api/v1/proof/:token — public link view (one read per page open). */
 export async function fetchProofByToken(token: string): Promise<ProofPageResponse> {
+  // Même avec API=1 : tokens `demo-*` → fixtures (mesures + smokes cas absents du BE).
+  if (isDemoProofToken(token)) {
+    return loadFixtureByToken(token);
+  }
+
   if (USE_PROOF_PAGE_API) {
     try {
       const res = await axiosClientWithoutToken.get(`/api/v1/proof/${encodeURIComponent(token)}`);
@@ -332,17 +349,7 @@ export async function fetchProofByToken(token: string): Promise<ProofPageRespons
     }
   }
 
-  if (!allowProofPageFixtures()) {
-    throw new ProofPageNotFoundError();
-  }
-
-  if (isProofPageGoneFixtureToken(token)) {
-    throw new ProofPageGoneError();
-  }
-
-  const fixture = getProofPageFixtureByToken(token);
-  if (!fixture) throw new ProofPageNotFoundError();
-  return normalizeProofPageResponse(fixture);
+  return loadFixtureByToken(token);
 }
 
 /** GET /api/v1/projects/:id/proof — authenticated holder / organization view. */

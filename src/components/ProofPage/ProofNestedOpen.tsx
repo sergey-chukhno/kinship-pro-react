@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router-dom';
 import { fetchNestedProof, isProofPageApiEnabled } from '../../api/proofPage';
 import { getNestedOpenFixture } from '../../data/proofPageFixtures';
 import { NestedProofApiResponse, ProofPageGoneError, ProofPageNotFoundError } from '../../types/proofPage';
+import { isDemoProofToken } from '../../utils/proofPageEnv';
 import { formatShortDate } from './proofPageFormation';
 import ProofPageStatus from './ProofPageStatus';
 import './ProofPage.css';
@@ -67,7 +68,8 @@ const ProofNestedOpen: React.FC = () => {
       setError(null);
       setView(null);
 
-      if (isProofPageApiEnabled()) {
+      // Tokens `demo-*` : fixtures même si API=1 (comme fetchProofByToken).
+      if (isProofPageApiEnabled() && !isDemoProofToken(token)) {
         try {
           const data = await fetchNestedProof(token, sub);
           if (!cancelled) setView(mapApiToView(data));
