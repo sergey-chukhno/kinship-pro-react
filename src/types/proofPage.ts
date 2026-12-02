@@ -37,20 +37,20 @@ export interface ProofAct {
 
 export interface ProofJuryLine {
   full_name: string;
-  job_title: string;
+  job_title: string | null;
 }
 
 export interface ProofPartnerLine {
   full_name: string;
-  job_title: string;
-  organization_ref: string;
+  job_title: string | null;
+  organization_ref: string | null;
 }
 
 export interface ProofTrainer {
   full_name: string | null;
-  job_title: string;
-  organization_ref: string;
-  competences_count: number;
+  job_title: string | null;
+  organization_ref: string | null;
+  competences_count: number | null;
 }
 
 export interface ProofActors {
@@ -89,7 +89,7 @@ export interface ProofProgramItem {
   badge_label: string;
   date: string | null;
   esco: ProofEsco | null;
-  open_path: string;
+  open_path: string | null;
 }
 
 export interface ProofSeriesItem {
@@ -97,7 +97,7 @@ export interface ProofSeriesItem {
   date: string;
   level_label: string | null;
   esco: ProofEsco | null;
-  open_path: string;
+  open_path: string | null;
 }
 
 export interface ProofSeries {
@@ -107,15 +107,15 @@ export interface ProofSeries {
 
 export interface ProofProofsBlock {
   empty: boolean;
-  validation: { date: string; label: string; open_path: string } | null;
+  validation: { date: string; label: string; open_path: string | null } | null;
   series: ProofSeries[];
   program: ProofProgramItem[];
-  presences: { count: number; items: { date: string; open_path: string }[] } | null;
+  presences: { count: number; items: { date: string; open_path: string | null }[] } | null;
   results_note: string | null;
 }
 
 export interface ProofTrust {
-  co_attesting_count: number;
+  co_attesting_count: number | null;
   tutor_coattested: boolean | null;
   certified_training_org: boolean | null;
   retention_expiry_at: string | null;
@@ -123,7 +123,7 @@ export interface ProofTrust {
 
 export interface ProofBlock {
   code: string;
-  rank: number;
+  rank: number | null;
   title: string;
 }
 
@@ -170,8 +170,8 @@ export interface ProofCore {
   end_date: string;
   ended_at: string;
   description: string | null;
-  holder_display: string;
-  holder_state: HolderState;
+  holder_display: string | null;
+  holder_state: HolderState | null;
   markers: ProofMarker[];
   organizations: ProofOrganization[];
   act: ProofAct;
@@ -187,6 +187,27 @@ export interface ProofCore {
   trust: ProofTrust;
   mc_frame: ProofMcFrame | null;
   eu_elements: ProofEuElements | null;
+}
+
+/** Nested « Ouvrir ↗ » — GET /api/v1/proof/:token/p/:user_badge_id */
+export interface NestedProofApiResponse {
+  proof_number: string | null;
+  proof_type: string | null;
+  holder_display: string | null;
+  attestation_label: string | null;
+  badge_role: string | null;
+  esco_uri: string | null;
+  esco_label: string | null;
+  esco_match: string | null;
+  proof_verify_api_enabled: boolean;
+  view: 'link';
+  under_project_proof: boolean;
+  project_proof_number: string | null;
+  share_available: boolean;
+  proof_manifest?: Record<string, unknown> | null;
+  retention_expiry_at?: string | null;
+  sender_display?: { name: string | null; job: string | null } | null;
+  sender_comment?: string | null;
 }
 
 export interface HolderZone {
