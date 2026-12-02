@@ -39,7 +39,8 @@ export function countFormationProofs(proof: ProofCore): number {
 
 export function partnerOrgName(
   proof: ProofCore,
-  organizationRef: string
+  organizationRef: string | null
 ): string {
+  if (!organizationRef) return '';
   return proof.organizations.find((o) => o.ref === organizationRef)?.name ?? organizationRef;
 }

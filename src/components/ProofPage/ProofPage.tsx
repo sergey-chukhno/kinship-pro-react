@@ -98,6 +98,8 @@ interface ProofPageProps {
 const ProofPage: React.FC<ProofPageProps> = ({ data, backToMesPreuvesHref = '/pik' }) => {
   const { proof, view } = data;
   const isHolder = view === 'holder';
+  const showHolderBlock =
+    view !== 'organization' && Boolean(proof.holder_display && proof.holder_display.trim());
   const isPhone = useIsPhone();
   const chrome = applySmokeHeroOverride(getFamilyChrome(proof.family), proof.proof_number);
   const showPreuvesTab = !proof.proofs.empty;
@@ -245,10 +247,10 @@ const ProofPage: React.FC<ProofPageProps> = ({ data, backToMesPreuvesHref = '/pi
         <>
           <h3 className={caps}>Qui a attesté</h3>
           {proof.actors.trainers.map((t, i) => (
-            <p key={`${t.organization_ref}-${i}`}>
+            <p key={`${t.organization_ref ?? 't'}-${i}`}>
               {proof.actors.trainer_names_shown && t.full_name
-                ? `${t.full_name} · ${t.job_title}`
-                : t.job_title}
+                ? `${t.full_name}${t.job_title ? ` · ${t.job_title}` : ''}`
+                : t.job_title || '—'}
             </p>
           ))}
           <p>
@@ -258,13 +260,15 @@ const ProofPage: React.FC<ProofPageProps> = ({ data, backToMesPreuvesHref = '/pi
           </p>
           {proof.jury_line && (
             <p>
-              ✓ Réussite validée par le jury — {proof.jury_line.full_name}, {proof.jury_line.job_title}
+              ✓ Réussite validée par le jury — {proof.jury_line.full_name}
+              {proof.jury_line.job_title ? `, ${proof.jury_line.job_title}` : ''}
             </p>
           )}
           {proof.partner_lines.map((pl, i) => (
             <p key={`${pl.full_name}-${i}`}>
-              ✓ Co-attestée par {pl.full_name}, {pl.job_title},{' '}
-              {partnerOrgName(proof, pl.organization_ref)}
+              ✓ Co-attestée par {pl.full_name}
+              {pl.job_title ? `, ${pl.job_title}` : ''}
+              {pl.organization_ref ? `, ${partnerOrgName(proof, pl.organization_ref)}` : ''}
             </p>
           ))}
           {partnerSansCompte && (
@@ -306,16 +310,18 @@ const ProofPage: React.FC<ProofPageProps> = ({ data, backToMesPreuvesHref = '/pi
                 {' · '}
                 Preuve Kinship · {formatShortDate(proof.proofs.validation.date)}
               </p>
-              <Link className="ppg-open-link" to={proof.proofs.validation.open_path}>
-                Ouvrir ↗
-              </Link>
+              {proof.proofs.validation.open_path ? (
+                <Link className="ppg-open-link" to={proof.proofs.validation.open_path}>
+                  Ouvrir ↗
+                </Link>
+              ) : null}
             </div>
           )}
           {proof.proofs.program.length > 0 && (
             <>
               <h3 className={caps}>Compétences · {proof.proofs.program.length}</h3>
-              {proof.proofs.program.map((item) => (
-                <div key={item.open_path} className="ppg-proof-row">
+              {proof.proofs.program.map((item, idx) => (
+                <div key={item.open_path || `${item.badge_label}-${idx}`} className="ppg-proof-row">
                   <p>
                     <strong>{item.badge_label}</strong>
                     {item.date ? ` · ${formatShortDate(item.date)}` : ''}
@@ -331,9 +337,11 @@ const ProofPage: React.FC<ProofPageProps> = ({ data, backToMesPreuvesHref = '/pi
                       )}
                     </p>
                   )}
-                  <Link className="ppg-open-link" to={item.open_path}>
-                    Ouvrir ↗
-                  </Link>
+                  {item.open_path ? (
+                    <Link className="ppg-open-link" to={item.open_path}>
+                      Ouvrir ↗
+                    </Link>
+                  ) : null}
                 </div>
               ))}
             </>
@@ -341,12 +349,14 @@ const ProofPage: React.FC<ProofPageProps> = ({ data, backToMesPreuvesHref = '/pi
           {proof.proofs.presences && proof.proofs.presences.count > 0 && (
             <>
               <h3 className={caps}>Présences · {proof.proofs.presences.count}</h3>
-              {proof.proofs.presences.items.map((item) => (
-                <div key={item.open_path} className="ppg-proof-row">
+              {proof.proofs.presences.items.map((item, idx) => (
+                <div key={item.open_path || `presence-${idx}`} className="ppg-proof-row">
                   <p>{formatShortDate(item.date)}</p>
-                  <Link className="ppg-open-link" to={item.open_path}>
-                    Ouvrir ↗
-                  </Link>
+                  {item.open_path ? (
+                    <Link className="ppg-open-link" to={item.open_path}>
+                      Ouvrir ↗
+                    </Link>
+                  ) : null}
                 </div>
               ))}
             </>
@@ -492,19 +502,23 @@ const ProofPage: React.FC<ProofPageProps> = ({ data, backToMesPreuvesHref = '/pi
           </div>
         </div>
 
-        <div
-          className={`ppg-holder${
-            proof.holder_state === 'masked' || proof.holder_state === 'erased' ? ' ppg-holder-soft' : ''
-          }`}
-        >
-          <div className={`ppg-av ${proof.holder_state}`}>
-            {holderInitials(proof.holder_display, proof.holder_state)}
+        {showHolderBlock && (
+          <div
+            className={`ppg-holder${
+              proof.holder_state === 'masked' || proof.holder_state === 'erased'
+                ? ' ppg-holder-soft'
+                : ''
+            }`}
+          >
+            <div className={`ppg-av ${proof.holder_state || ''}`}>
+              {holderInitials(proof.holder_display || '', proof.holder_state || 'name')}
+            </div>
+            <div>
+              <div className={`ppg-holder-lab ${caps}`}>Titulaire</div>
+              <div className="ppg-holder-nm preuve-nom">{proof.holder_display}</div>
+            </div>
           </div>
-          <div>
-            <div className={`ppg-holder-lab ${caps}`}>Titulaire</div>
-            <div className="ppg-holder-nm preuve-nom">{proof.holder_display}</div>
-          </div>
-        </div>
+        )}
 
         {showFormationAct && org && (
           <div className="ppg-acte">
@@ -514,16 +528,17 @@ const ProofPage: React.FC<ProofPageProps> = ({ data, backToMesPreuvesHref = '/pi
             </div>
             {proof.jury_line ? (
               <p className="ppg-acte-sub">
-                ✓ Réussite validée par le jury — {proof.jury_line.full_name},{' '}
-                {proof.jury_line.job_title}
+                ✓ Réussite validée par le jury — {proof.jury_line.full_name}
+                {proof.jury_line.job_title ? `, ${proof.jury_line.job_title}` : ''}
               </p>
             ) : proof.attestation_label ? (
               <p className="ppg-acte-sub">{proof.attestation_label}</p>
             ) : null}
             {proof.partner_lines.map((pl, i) => (
               <p key={`${pl.full_name}-acte-${i}`} className="ppg-acte-sub">
-                ✓ Co-attestée par {pl.full_name}, {pl.job_title},{' '}
-                {partnerOrgName(proof, pl.organization_ref)}
+                ✓ Co-attestée par {pl.full_name}
+                {pl.job_title ? `, ${pl.job_title}` : ''}
+                {pl.organization_ref ? `, ${partnerOrgName(proof, pl.organization_ref)}` : ''}
               </p>
             ))}
           </div>

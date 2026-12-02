@@ -462,7 +462,7 @@ export function getNestedOpenFixture(token: string, sub: string): NestedOpenFixt
       detail: 'Preuve Kinship · réussite de la formation',
     };
   }
-  const prog = proofs.program.find((p) => p.open_path.endsWith(`/p/${sub}`));
+  const prog = proofs.program.find((p) => p.open_path?.endsWith(`/p/${sub}`));
   if (prog) {
     return {
       title: prog.badge_label,
@@ -470,7 +470,7 @@ export function getNestedOpenFixture(token: string, sub: string): NestedOpenFixt
       detail: prog.esco ? `ESCO · ${prog.esco.label}` : null,
     };
   }
-  const presence = proofs.presences?.items.find((p) => p.open_path.endsWith(`/p/${sub}`));
+  const presence = proofs.presences?.items.find((p) => p.open_path?.endsWith(`/p/${sub}`));
   if (presence) {
     return {
       title: 'Présence',
