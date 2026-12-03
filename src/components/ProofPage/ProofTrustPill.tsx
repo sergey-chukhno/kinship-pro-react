@@ -1,4 +1,5 @@
 import React from 'react';
+import { countryFlagEmoji } from './proofPageCountryFlag';
 
 /** Huit libellés exacts V1.8.7 §1.4 ⑦ (association sans agrément → Certifié). */
 export const TRUST_PILL_LABELS = [
@@ -76,20 +77,23 @@ interface ProofTrustPillProps {
   label: string | null;
   countryCode?: string | null;
   isPhone?: boolean;
+  /** Affiche le drapeau à part (carte structure) — sinon collé à la pastille. */
+  flagOnlySeparate?: boolean;
 }
 
 const ProofTrustPill: React.FC<ProofTrustPillProps> = ({ label, countryCode, isPhone }) => {
   if (!label) return null;
   const shown = displayTrustLabel(label);
   const caps = isPhone ? 'tel-libelle-capitales' : 'libelle-capitales';
+  const flag = countryFlagEmoji(countryCode);
   return (
     <span className="ppg-pill-row">
-      {countryCode ? (
-        <span className={`ppg-flag ${caps}`} title={countryCode} aria-label={countryCode}>
-          {countryCode}
+      {flag ? (
+        <span className="ppg-flag" title={countryCode || undefined} aria-label={countryCode || undefined}>
+          {flag}
         </span>
       ) : null}
-      <span className="ppg-pill" style={trustPillStyle(label)}>
+      <span className={`ppg-pill ${caps}`} style={trustPillStyle(label)}>
         {shown}
       </span>
     </span>
