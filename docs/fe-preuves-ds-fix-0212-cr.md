@@ -1,8 +1,9 @@
 # CR — Correctifs DS page Preuve (mail Patrick 02/12)
 
-**Branche :** `feat/fe-preuves-ds-fix-0212`  
+**Branche :** `feat/fe-preuves-ds-fix-0212` (`e063a12`)  
 **Base :** `origin/staging` (tokens V5 / Inter déjà mergés #533)  
-**API :** déjà branchée (hors scope de cette poussée)
+**API :** déjà branchée (hors scope de cette poussée)  
+**Merge :** après **GO Patrick**
 
 ## Contenu (points mail A–E)
 
@@ -35,7 +36,43 @@
 
 **Desktop :** plus d’usage de `--tel-bloc-y-max`, `--tel-entre-8/10/12` hors sélecteurs `.ppg-page-phone` / marges tél nécessaires (`--tel-marge-preuve`, `--tel-qr-marge`, `--arrondi-tel-*`).
 
-## Smoke (après staging)
+## Smoke staging — **PASS** (04/12)
 
-9 pages `demo-*` · largeur maquette + **@390** · 1 capture / point critique (acte/titulaire, Cadre structure, Acteurs, nested, titulaire, tél Détails).  
-Puis GO Patrick avant merge.
+Staging Vercel · fixtures `demo-*` · largeur maquette + **@390**.
+
+### Critiques
+
+| # | Contrôle | URL / vue | Résultat |
+| --- | --- | --- | --- |
+| 1 | Inter / interligne | `demo-link` | **PASS** |
+| 2 | Acte → Titulaire · pastille · drapeau SVG (pas « FR ») | `demo-link` | **PASS** (fix SVG après FAIL emoji Windows) |
+| 3–4 | Acte fond / classes typo | `demo-link` | **PASS** |
+| 5 | Avatar bleu famille autre | `demo-formation-autre` | **PASS** |
+| 6 | Onglets ~43 px | `demo-link` | **PASS** |
+| 7 | Shell sans ombre · QR · espaces | `demo-link` / @390 | **PASS** |
+| 8–9 | Cadre carte structure + filet description | `demo-link` Cadre | **PASS** |
+| 10 | Acteurs schéma + phrase · orphelin sans pastille | `demo-link` + `…-orphelin` | **PASS** |
+| B | Nested sans « aucun partage » | `/proof/demo-link/p/val` | **PASS** |
+| C | Zone titulaire Partager / Montrer / LinkedIn | `demo-holder` | **PASS** |
+| D1 | Tél visiteur (pas panneau Détails) | `demo-link` @390 | **PASS** |
+| D2 | Tél titulaire : preuves avant n° · Détails = Description + Conservation (pas 5 onglets) | `demo-holder` @390 | **PASS** |
+
+### Spots contenu (9 pages)
+
+| URL | Résultat |
+| --- | --- |
+| `/proof/demo-link` (+ 5 onglets) | **PASS** |
+| `/proof/demo-holder` | **PASS** |
+| `/proof/demo-link/p/val` | **PASS** |
+| `/proof/demo-formation-autre` | **PASS** |
+| `/proof/demo-formation-partenaire-orphelin` Acteurs | **PASS** |
+| `/proof/demo-formation-sans-jury` | **PASS** |
+| `/proof/demo-formation-formateur` | **PASS** (spot Cadre) |
+| `/proof/demo-formation-sans-seances` | **PASS** (spot Cadre) |
+| `/proof/demo-formation-niveau` (repère DigComp) | **PASS** |
+
+**Note drapeau :** l’emoji régional Windows s’affichait en lettres « FR » → remplacé par SVG tricolore (`ProofCountryFlag`). Le `FR` du numéro `PF·…·FR·…` reste attendu.
+
+## Suite
+
+GO Patrick → merge staging → **étape 3** (CRUD liens / 410).
