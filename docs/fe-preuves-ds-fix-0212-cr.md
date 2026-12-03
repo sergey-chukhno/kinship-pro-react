@@ -9,7 +9,7 @@
 | # | Point | Fait |
 | --- | --- | --- |
 | 1 | `.ppg-page` → `--font-inter` + `--preuve-interligne` (tél = système) | OK |
-| 2 | Ordre acte **au-dessus** Titulaire ; pastille même ligne ; drapeau emoji (plus « FR ») | OK |
+| 2 | Ordre acte **au-dessus** Titulaire ; pastille même ligne ; drapeau **SVG dessiné** (jamais lettres « FR » ; emoji Windows = lettres) | OK |
 | 3 | `.ppg-acte` fond / arrondi / padding tokens | OK (déjà + conservé) |
 | 4 | Classes typo poste (description 700, plancher, libelle-capitales, initiales, footer…) | OK |
 | 5 | Avatar famille (`--formation-autre` vs reconnu) + `--taille-avatar-titulaire-poste` | OK |

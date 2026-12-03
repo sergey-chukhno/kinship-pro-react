@@ -1,5 +1,5 @@
 import React from 'react';
-import { countryFlagEmoji } from './proofPageCountryFlag';
+import ProofCountryFlag from './ProofCountryFlag';
 
 /** Huit libellés exacts V1.8.7 §1.4 ⑦ (association sans agrément → Certifié). */
 export const TRUST_PILL_LABELS = [
@@ -85,14 +85,9 @@ const ProofTrustPill: React.FC<ProofTrustPillProps> = ({ label, countryCode, isP
   if (!label) return null;
   const shown = displayTrustLabel(label);
   const caps = isPhone ? 'tel-libelle-capitales' : 'libelle-capitales';
-  const flag = countryFlagEmoji(countryCode);
   return (
     <span className="ppg-pill-row">
-      {flag ? (
-        <span className="ppg-flag" title={countryCode || undefined} aria-label={countryCode || undefined}>
-          {flag}
-        </span>
-      ) : null}
+      <ProofCountryFlag countryCode={countryCode} />
       <span className={`ppg-pill ${caps}`} style={trustPillStyle(label)}>
         {shown}
       </span>

@@ -20,7 +20,7 @@ import {
   partnerOrgName,
   resolveActOrganization,
 } from './proofPageFormation';
-import { countryFlagEmoji } from './proofPageCountryFlag';
+import ProofCountryFlag from './ProofCountryFlag';
 import ProofPageSeal from './ProofPageSeal';
 import ProofTrustPill, { TRUST_PILL_LABELS, TRUST_PILL_SANS_AGREMENT } from './ProofTrustPill';
 import './ProofPage.css';
@@ -199,8 +199,6 @@ const ProofPage: React.FC<ProofPageProps> = ({ data, backToMesPreuvesHref = '/pi
   const bandCaps = isPhone ? 'tel-bande-famille' : 'bande-famille';
   const plancher = isPhone ? 'tel-texte' : 'preuve-plancher';
   const descClass = isPhone ? 'tel-texte' : 'preuve-description';
-  const orgFlag = countryFlagEmoji(org?.country_code);
-
   const tabPanel = (
     <div className="ppg-panel" role="tabpanel">
       {activeTab === 'cadre' && (
@@ -217,11 +215,7 @@ const ProofPage: React.FC<ProofPageProps> = ({ data, backToMesPreuvesHref = '/pi
                 <div className="ppg-structure-body">
                   <div className="ppg-structure-name">
                     <strong className={isPhone ? 'tel-texte' : undefined}>{org.name}</strong>
-                    {orgFlag ? (
-                      <span className="ppg-flag" title={org.country_code || undefined}>
-                        {orgFlag}
-                      </span>
-                    ) : null}
+                    <ProofCountryFlag countryCode={org.country_code} />
                   </div>
                   {org.role_label ? (
                     <div className={`ppg-structure-role ${plancher}`}>{org.role_label}</div>
