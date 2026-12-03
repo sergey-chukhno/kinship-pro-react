@@ -3,7 +3,9 @@ import { Link } from 'react-router-dom';
 import { ProofPageResponse } from '../../types/proofPage';
 import {
   applySmokeHeroOverride,
-  formatProofDateRange,
+  formatProofHeroDatesLine,
+  formatProofMarkerLabel,
+  formatProofMarkerValue,
   formatRetentionDate,
   getFamilyChrome,
   splitProofNumber,
@@ -195,11 +197,11 @@ const ProofPage: React.FC<ProofPageProps> = ({ data, backToMesPreuvesHref = '/pi
   const bandCaps = isPhone ? 'tel-bande-famille' : 'bande-famille';
 
   const tabPanel = (
-    <div className="ppg-panel preuve-description" role="tabpanel">
+    <div className="ppg-panel" role="tabpanel">
       {activeTab === 'cadre' && (
         <>
           <h3 className={caps}>Description</h3>
-          <p>{proof.description || '—'}</p>
+          <p className="preuve-description">{proof.description || '—'}</p>
           {org && (
             <>
               <h3 className={caps}>La structure</h3>
@@ -495,9 +497,11 @@ const ProofPage: React.FC<ProofPageProps> = ({ data, backToMesPreuvesHref = '/pi
               className={`ppg-hero-dates${isPhone ? '' : ' preuve-dates'}`}
               style={isPhone ? undefined : { color: chrome.heroDatesOn }}
             >
-              {formatProofDateRange(proof.start_date, proof.end_date)}
-              {' · '}
-              {chrome.dateLine(proof.ended_at)}
+              {formatProofHeroDatesLine(
+                proof.start_date,
+                proof.end_date,
+                chrome.dateLine(proof.ended_at)
+              )}
             </div>
           </div>
         </div>
@@ -555,8 +559,12 @@ const ProofPage: React.FC<ProofPageProps> = ({ data, backToMesPreuvesHref = '/pi
                 className="ppg-marker"
                 style={{ borderColor: chrome.markerBorder, color: chrome.markerInk }}
               >
-                <b className={isPhone ? 'tel-valeur-repere' : 'preuve-valeur-repere'}>{m.value}</b>
-                <span className="ppg-marker-lab">{m.label}</span>
+                <b className={isPhone ? 'tel-valeur-repere' : 'preuve-valeur-repere'}>
+                  {formatProofMarkerValue(m.value)}
+                </b>
+                <span className="ppg-marker-lab">
+                  {formatProofMarkerLabel(m.value, m.label)}
+                </span>
               </div>
             ))}
           </div>
@@ -582,9 +590,9 @@ const ProofPage: React.FC<ProofPageProps> = ({ data, backToMesPreuvesHref = '/pi
                 proof.proof_number
               )}
             </div>
-            {showVerifyCta && (
+            {!isHolder && (
               <div className={`ppg-verify-hint ${isPhone ? 'tel-texte' : 'preuve-plancher'}`}>
-                {isHolder ? 'Cliquer sur le QR code.' : 'Vérifiable sans compte.'}
+                Cliquer sur le QR code.
               </div>
             )}
           </div>

@@ -245,14 +245,65 @@ export function splitProofNumber(proofNumber: string): { line1: string; line2: s
   };
 }
 
-export function formatProofDateRange(start: string, end: string): string {
-  const a = new Date(`${start}T00:00:00`);
-  const b = new Date(`${end}T00:00:00`);
-  const fmt = (d: Date) =>
-    Number.isNaN(d.getTime())
-      ? ''
-      : d.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', year: 'numeric' });
-  return `${fmt(a)} → ${fmt(b)}`;
+/** Parse ISO date or date-only ; empty / invalid → null. */
+export function parseProofDate(iso: string | null | undefined): Date | null {
+  if (!iso || !String(iso).trim()) return null;
+  const raw = String(iso).trim();
+  const d = raw.includes('T') ? new Date(raw) : new Date(`${raw}T00:00:00`);
+  return Number.isNaN(d.getTime()) ? null : d;
+}
+
+function formatProofDateShort(d: Date): string {
+  return d.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', year: 'numeric' });
+}
+
+/**
+ * Ligne dates session (sans scellée) :
+ * 0 date → '' ; 1 date → cette date ; 2 dates → « a → b ».
+ */
+export function formatProofDateRange(
+  start: string | null | undefined,
+  end: string | null | undefined
+): string {
+  const a = parseProofDate(start);
+  const b = parseProofDate(end);
+  if (a && b) return `${formatProofDateShort(a)} → ${formatProofDateShort(b)}`;
+  if (a) return formatProofDateShort(a);
+  if (b) return formatProofDateShort(b);
+  return '';
+}
+
+/** Hero : dates + « · scellée… » — sans flèche/point orphelins si pas de dates. */
+export function formatProofHeroDatesLine(
+  start: string | null | undefined,
+  end: string | null | undefined,
+  sealLine: string
+): string {
+  const range = formatProofDateRange(start, end);
+  if (!range) return sealLine;
+  return `${range} · ${sealLine}`;
+}
+
+/** « 513.5 h » → « 513,5 h » (nombres à la française). */
+export function formatProofMarkerValue(value: string): string {
+  return value.replace(/(\d)\.(\d)/g, '$1,$2');
+}
+
+/** Singulier si valeur numérique 1 : « compétences » → « compétence ». */
+export function formatProofMarkerLabel(value: string, label: string): string {
+  const n = parseFloat(String(value).replace(',', '.').replace(/[^\d.-]/g, ''));
+  if (n !== 1) return label;
+  const known: Record<string, string> = {
+    compétences: 'compétence',
+    participants: 'participant',
+    heures: 'heure',
+    séances: 'séance',
+    preuves: 'preuve',
+  };
+  const key = label.trim().toLowerCase();
+  if (known[key]) return known[key];
+  if (label.endsWith('s') && !label.endsWith('ss')) return label.slice(0, -1);
+  return label;
 }
 
 export function formatRetentionDate(iso: string | null): string | null {
