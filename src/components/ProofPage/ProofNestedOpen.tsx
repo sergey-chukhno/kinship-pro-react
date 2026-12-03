@@ -113,25 +113,29 @@ const ProofNestedOpen: React.FC = () => {
   return (
     <div className="ppg-page">
       <article className="ppg-shell" aria-label="Preuve ouverte">
-        <Link className="ppg-back" to={`/proof/${encodeURIComponent(token)}`}>
+        <Link className="ppg-back preuve-plancher" to={`/proof/${encodeURIComponent(token)}`}>
           ‹ Retour à la formation
         </Link>
         <div className="ppg-nested">
           <h1 className="preuve-titre">{view.title}</h1>
           {view.holderDisplay && <p className="preuve-nom">{view.holderDisplay}</p>}
-          {view.date && <p className="ppg-meta-line">{formatShortDate(view.date)}</p>}
+          {view.date && <p className="preuve-plancher">{formatShortDate(view.date)}</p>}
+          {view.detail && <p className="preuve-plancher">{view.detail}</p>}
           {view.projectProofNumber && (
-            <p className="ppg-meta-line">Preuve projet · {view.projectProofNumber}</p>
+            <p className="preuve-plancher">Preuve Kinship · réussite de la formation</p>
           )}
-          {view.detail && <p>{view.detail}</p>}
-          <p className="ppg-nested-note">Cette page ne porte aucun partage.</p>
         </div>
         <footer className="ppg-footer">
           <div className="ppg-footer-discover">
-            <a href="https://kinshipedu.fr" target="_blank" rel="noopener noreferrer">
+            <a
+              className="preuve-plancher"
+              href="https://kinshipedu.fr"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
               Découvrir Kinship et créer votre espace — kinshipedu.fr ↗
             </a>
-            <span className="ppg-footer-copy">© 2026 Kinship SAS</span>
+            <span className="ppg-footer-copy preuve-plancher">© 2026 Kinship SAS</span>
           </div>
         </footer>
       </article>
