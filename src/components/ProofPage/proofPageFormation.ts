@@ -8,7 +8,7 @@ export function isFormationFamily(family: ProofCore['family']): boolean {
 export function holderAvatarBackground(family: ProofCore['family']): string {
   if (family === 'formation_other') return 'var(--formation-autre)';
   if (family === 'formation_certified') return 'var(--formation-reconnu)';
-  if (family === 'microcertification') return 'var(--or-clair)';
+  if (family === 'microcredential') return 'var(--or-clair)';
   if (family === 'stage') return 'var(--bleu-ciel)';
   return 'var(--texte-fort)';
 }
