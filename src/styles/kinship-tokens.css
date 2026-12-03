@@ -1,5 +1,9 @@
-/* Kinship Design System tokens 30/11 complété (§3) — importé tel quel, sans @font-face. */
 /* Kinship — generated from tokens.json */
+@font-face { font-family: "Inter"; src: url("fonts/Inter-Regular.otf"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "Inter"; src: url("fonts/Inter-Medium.otf"); font-weight: 500; font-style: normal; font-display: swap; }
+@font-face { font-family: "Inter"; src: url("fonts/Inter-SemiBold.otf"); font-weight: 600; font-style: normal; font-display: swap; }
+@font-face { font-family: "Inter"; src: url("fonts/Inter-Bold.otf"); font-weight: 700; font-style: normal; font-display: swap; }
+@font-face { font-family: "Inter"; src: url("fonts/Inter-ExtraBold.otf"); font-weight: 800; font-style: normal; font-display: swap; }
 :root, [data-theme="clair"] {
   --fond-page: #F3F6F5;
   --fond-page-structure: #F3F5FA;
@@ -235,6 +239,8 @@
   --tel-chiffres-y: 7px;
   --preuve-corps-y: 18px;
   --preuve-corps-x: 20px;
+  --preuve-entre-blocs: 14px;
+  --preuve-interligne: normal;
   --preuve-onglets-y: 12px;
   --preuve-entre-cases: 8px;
   --preuve-bandeau-y: 22px;
@@ -310,6 +316,7 @@
   --bascule-telephone: 800px;
   --taille-avatar: 36px;
   --taille-avatar-structure: 52px;
+  --taille-avatar-titulaire-poste: 42px;
   --taille-vignette: 46px;
   --taille-picto-preuve-pastille: 104px;
   --taille-picto-preuve: 72px;
@@ -348,8 +355,10 @@
 .preuve-titre-mc { font-family: var(--font-georgia); font-size: 34px; font-weight: 800; }
 .preuve-valeur-repere { font-family: var(--font-inter); font-size: 20px; font-weight: 800; }
 .preuve-nom { font-family: var(--font-inter); font-size: 18px; font-weight: 700; }
+.preuve-initiales { font-family: var(--font-inter); font-size: 15px; font-weight: 800; }
 .preuve-numero { font-family: var(--font-mono); font-size: 15px; font-weight: 700; letter-spacing: 0.5px; }
-.preuve-onglets { font-family: var(--font-inter); font-size: 14px; font-weight: 600; }
+.preuve-onglets { font-family: var(--font-inter); font-size: 14px; font-weight: 600; line-height: 1.2; }
+.preuve-partage { font-family: var(--font-inter); font-size: 14px; font-weight: 800; }
 .preuve-description { font-family: var(--font-inter); font-size: 13.5px; font-weight: 400; line-height: 1.45; }
 .preuve-dates { font-family: var(--font-inter); font-size: 13px; font-weight: 400; }
 .preuve-bouton { font-family: var(--font-inter); font-size: 13px; font-weight: 800; }
@@ -358,7 +367,9 @@
 .tel-libelle-capitales { font-family: var(--font-systeme); font-size: 12.5px; font-weight: 800; letter-spacing: 0.4px; }
 .tel-bande-famille { font-family: var(--font-systeme); font-size: 12.5px; font-weight: 800; letter-spacing: 0.7px; }
 .tel-titre-preuve { font-family: var(--font-systeme); font-size: 20px; font-weight: 800; }
+.tel-nom { font-family: var(--font-systeme); font-size: 18px; font-weight: 800; }
 .tel-valeur-repere { font-family: var(--font-systeme); font-size: 16px; font-weight: 800; }
+.tel-initiales { font-family: var(--font-systeme); font-size: 15px; font-weight: 800; }
 .tel-numero { font-family: var(--font-mono); font-size: 14.5px; font-weight: 700; letter-spacing: 0.5px; }
 .tel-numero-montrer { font-family: var(--font-mono); font-size: 15px; font-weight: 700; letter-spacing: 0.6px; }
 .tel-bouton { font-family: var(--font-systeme); font-size: 13px; font-weight: 800; }

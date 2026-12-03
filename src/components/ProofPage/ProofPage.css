@@ -210,9 +210,13 @@
   text-transform: uppercase;
 }
 
-/* Ligne d’acte Formation (étape 2) */
+/* Ligne d’acte Formation (étape 2) — P6.1 bloc structure */
 .ppg-acte {
   margin: var(--page-entete-dessous) var(--preuve-corps-x) 0;
+  background: var(--fond-page-structure);
+  border-radius: var(--arrondi-preuve-bloc-max);
+  padding: var(--preuve-bloc-y-large) var(--preuve-bloc-x-large);
+  color: var(--texte-fort);
 }
 
 .ppg-page-phone .ppg-acte {
@@ -486,6 +490,15 @@
 .ppg-panel p {
   margin: 0 0 var(--tel-entre-10);
   color: var(--texte-secondaire);
+}
+
+/* Encadré description Cadre — P6.1 V0.14.2 */
+.ppg-panel p.preuve-description {
+  background: var(--fond-citation);
+  border-left: 3px solid var(--texte-fort);
+  padding: 12px 14px;
+  color: var(--texte-secondaire);
+  margin: 0 0 var(--tel-entre-10);
 }
 
 .ppg-meta-line {
