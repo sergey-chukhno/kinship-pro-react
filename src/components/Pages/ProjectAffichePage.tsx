@@ -1552,15 +1552,7 @@ const ProjectAffichePage: React.FC = () => {
                   <>
                     <div className="pa-elabel">
                       Financeurs ({funders.length}) ⓘ
-                      {canGovern && (
-                        <button
-                          type="button"
-                          disabled
-                          title="Disponible après mise en production D-FORMATION-SHARE-01"
-                        >
-                          + Ajouter un financeur
-                        </button>
-                      )}
+                      {/* + Ajouter un financeur : réactiver à la MEP de la 24 (plus de teaser disabled / title spec). */}
                     </div>
                     {funders.map((f) => (
                       <div key={f.id} className="pa-erow">
