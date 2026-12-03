@@ -598,11 +598,7 @@ const FormationSessionSpacePage: React.FC = () => {
               <div className="fss-sec">
                 <h4>
                   <span>Financeurs (0)</span>
-                  {visibility === 'structure' && (
-                    <button type="button" className="fss-add" disabled>
-                      + Ajouter un financeur
-                    </button>
-                  )}
+                  {/* + Ajouter un financeur : réactiver à la MEP de la 24. */}
                 </h4>
                 <p className="fss-sub">
                   À associer avant le début de la session : il est informé du début, suit la session,
