@@ -1,14 +1,19 @@
-# Message Patrick — correctifs DS 02/12
+# Message Patrick — hint QR corrigé · GO merge
 
 Bonjour Patrick,
 
-Poussée prête sur les correctifs de ton mail du 02/12 (typo / ordre / Cadre carte / Acteurs schéma / nested / zone titulaire / téléphone Détails), sur la base tokens V5 déjà en staging.
+Hint QR corrigé sur `feat/fe-preuves-ds-fix-0212` :
+- **Titulaire** (`demo-holder` / `/proof/project/122`) : « Cliquer sur le QR code. » sous le numéro
+- **Visiteur** (`demo-link` et autres `demo-`) : rien sous le numéro
 
-Branche : `feat/fe-preuves-ds-fix-0212`  
-CR : `docs/fe-preuves-ds-fix-0212-cr.md` (§18 = valeurs encore sans nom)
+CR point par point mail 02/12 : `docs/fe-preuves-ds-fix-0212-cr.md`  
+(tout le mail est sur la branche + ce correctif QR.)
 
-API déjà branchée (smokes BE précédents).  
-Tu mets staging ; je refais les smokes 9 demo-poste + 390 px, captures, puis ton GO avant merge.
+Captures jointes : titulaire + visiteur (zone numéro / QR).
+
+**GO merge staging** — tu merges manuellement.
+
+Après → étape 3.
 
 Merci,  
 Rimma

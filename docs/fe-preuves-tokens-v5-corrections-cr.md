@@ -14,7 +14,7 @@
 | 3 Singulier | `1 compétence` / `1 participant` |
 | 4 `.ppg-acte` | fond structure + arrondi + padding tokens + `--texte-fort` |
 | 5 Description | `.preuve-description` : citation, trait 3px, padding 12/14 |
-| 6 Hint QR | « Cliquer sur le QR code. » **hors** titulaire |
+| 6 Hint QR | ~~« Cliquer… » hors titulaire~~ → **corrigé 04/12** : hint **chez la titulaire seulement** (`feat/fe-preuves-ds-fix-0212`) |
 
 Smokes API : `docs/fe-preuves-branche-api-smokes-cr.md` (GO Patrick + 410 → étape 3).
 
