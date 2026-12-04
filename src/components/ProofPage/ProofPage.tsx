@@ -697,7 +697,7 @@ const ProofPage: React.FC<ProofPageProps> = ({ data, backToMesPreuvesHref = '/pi
                 proof.proof_number
               )}
             </div>
-            {!isHolder && (
+            {isHolder && (
               <div className={`ppg-verify-hint ${plancher}`}>Cliquer sur le QR code.</div>
             )}
           </div>
