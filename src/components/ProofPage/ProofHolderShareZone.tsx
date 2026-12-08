@@ -80,6 +80,7 @@ const ProofHolderShareZone: React.FC<ProofHolderShareZoneProps> = ({
 }) => {
   const { showError, showSuccess } = useToast();
   const [links, setLinks] = useState<ProofShareLink[]>([]);
+  const [linksLoaded, setLinksLoaded] = useState(false);
   const [loading, setLoading] = useState(false);
   const [sheetOpen, setSheetOpen] = useState(false);
   const [createOpen, setCreateOpen] = useState(false);
@@ -98,27 +99,56 @@ const ProofHolderShareZone: React.FC<ProofHolderShareZoneProps> = ({
   const plancher = isPhone ? 'tel-texte' : 'preuve-plancher';
   const btnClass = isPhone ? 'tel-bouton' : 'preuve-partage';
 
+  // Ne pas dépendre de showError (recréé à chaque render → boucle GET proof_shares).
   const refresh = useCallback(async () => {
     if (sharingClosed) {
       setLinks([]);
+      setLinksLoaded(true);
       return;
     }
     setLoading(true);
     try {
       const list = await listProofSharesForNumber(proofNumber);
       setLinks(list);
+      setLinksLoaded(true);
     } catch (e) {
       showError(proofShareErrorMessage(e, 'Impossible de charger les liens.'));
     } finally {
       setLoading(false);
     }
-  }, [proofNumber, sharingClosed, showError]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- showError volontairement omis
+  }, [proofNumber, sharingClosed]);
 
   useEffect(() => {
-    void refresh();
-  }, [refresh]);
+    let cancelled = false;
+    if (sharingClosed) {
+      setLinks([]);
+      setLinksLoaded(true);
+      return undefined;
+    }
+    (async () => {
+      setLoading(true);
+      try {
+        const list = await listProofSharesForNumber(proofNumber);
+        if (!cancelled) {
+          setLinks(list);
+          setLinksLoaded(true);
+        }
+      } catch (e) {
+        if (!cancelled) {
+          showError(proofShareErrorMessage(e, 'Impossible de charger les liens.'));
+        }
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- mount / proofNumber / sharingClosed only
+  }, [proofNumber, sharingClosed]);
 
-  const count = links.length || linksCountProp;
+  const count = linksLoaded ? links.length : linksCountProp;
 
   const copyLink = async (link: ProofShareLink) => {
     const url = shareAbsoluteUrl(link);
