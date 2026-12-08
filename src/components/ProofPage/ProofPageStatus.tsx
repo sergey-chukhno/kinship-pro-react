@@ -32,18 +32,12 @@ const ProofPageStatus: React.FC<ProofPageStatusProps> = ({ kind }) => {
     );
   }
 
-  const title =
-    kind === '404' ? "Cette page n'est pas disponible." : 'Ce lien a été supprimé.';
-  const body =
-    kind === '404'
-      ? null
-      : 'Vous pouvez en demander un nouveau à la personne concernée.';
+  const title = kind === '404' ? "Cette page n'existe pas." : "Ce lien n'est plus actif.";
 
   return (
     <div className="ppg-page ppg-page-status">
       <div className="ppg-status" role="status">
         <h1>{title}</h1>
-        {body ? <p className="preuve-plancher">{body}</p> : null}
         <footer className="ppg-footer ppg-footer-status">
           <div className="ppg-footer-discover">
             <a href="https://kinshipedu.fr" target="_blank" rel="noopener noreferrer">
