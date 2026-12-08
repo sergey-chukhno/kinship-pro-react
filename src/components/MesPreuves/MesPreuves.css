@@ -1,0 +1,116 @@
+.mp-root {
+  margin-top: 12px;
+}
+
+.mp-mode {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.mp-mode button {
+  border: none;
+  background: transparent;
+  padding: 8px 4px;
+  cursor: pointer;
+  color: var(--texte-secondaire, #6f7c94);
+  border-bottom: 2px solid transparent;
+  font-weight: 600;
+}
+
+.mp-mode button.active {
+  color: var(--texte-fort, #16255a);
+  border-bottom-color: var(--texte-fort, #16255a);
+}
+
+.mp-group {
+  margin-bottom: 24px;
+}
+
+.mp-group-title {
+  font-size: 0.85rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--texte-secondaire, #6f7c94);
+  margin: 0 0 12px;
+}
+
+.mp-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.mp-mini {
+  width: 172px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 12px;
+  border: 1px solid var(--ligne, #e3e8ef);
+  border-radius: 8px;
+  text-decoration: none;
+  color: var(--texte-fort, #16255a);
+  background: #fff;
+  box-sizing: border-box;
+}
+
+.mp-mini-micro {
+  border-color: #c9a227;
+}
+
+.mp-mini-bande {
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+
+.mp-mini-title {
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.mp-mini-block {
+  text-align: center;
+  font-weight: 600;
+}
+
+.mp-mini-trust,
+.mp-mini-org,
+.mp-mini-jury,
+.mp-mini-partner,
+.mp-mini-export {
+  font-size: 0.8rem;
+  line-height: 1.3;
+}
+
+.mp-mini-markers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+}
+
+.mp-mini-marker {
+  font-size: 0.75rem;
+}
+
+.mp-mini-foot {
+  margin-top: auto;
+  padding-top: 8px;
+}
+
+.mp-mini-date {
+  font-size: 0.75rem;
+  color: var(--texte-secondaire, #6f7c94);
+}
+
+.mp-mini-num {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.72rem;
+  word-break: break-all;
+}
+
+.mp-empty {
+  color: var(--texte-secondaire, #6f7c94);
+}

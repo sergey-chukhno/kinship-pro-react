@@ -1,0 +1,16 @@
+{
+  "rewrites": [
+    {
+      "source": "/proof/:token",
+      "has": [
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": "(?i).*(LinkedInBot|facebookexternalhit|Facebot|Slackbot|Twitterbot|Discordbot|WhatsApp|SkypeUriPreview|Teams).*"
+        }
+      ],
+      "destination": "https://app-aeb973e0-4ea7-44f4-9c90-aee99f7b8b2a.cleverapps.io/proof/:token/og"
+    },
+    { "source": "/((?!api/).*)", "destination": "/index.html" }
+  ]
+}

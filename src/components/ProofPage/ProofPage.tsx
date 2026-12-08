@@ -21,6 +21,7 @@ import {
   resolveActOrganization,
 } from './proofPageFormation';
 import ProofCountryFlag from './ProofCountryFlag';
+import ProofHolderShareZone from './ProofHolderShareZone';
 import ProofPageSeal from './ProofPageSeal';
 import ProofTrustPill, { TRUST_PILL_LABELS, TRUST_PILL_SANS_AGREMENT } from './ProofTrustPill';
 import './ProofPage.css';
@@ -34,10 +35,6 @@ const TAB_LABELS: Record<TabId, string> = {
   preuves: 'Preuves',
   confiance: 'Confiance',
 };
-
-const ICON_PERSONNE_PLUS = '/ds-preuve/icones/02_LA_PERSONNE_ET_LE_PLUS.svg';
-const ICON_EXPORTER = '/ds-preuve/icones/16_EXPORTER.svg';
-const ICON_TELECHARGER = '/ds-preuve/icones/17_TELECHARGER.svg';
 
 function holderInitials(display: string, state: string): string {
   if (state === 'masked' || state === 'erased') return '?';
@@ -100,9 +97,10 @@ interface ProofPageProps {
   backToMesPreuvesHref?: string;
 }
 
-const ProofPage: React.FC<ProofPageProps> = ({ data, backToMesPreuvesHref = '/pik' }) => {
+const ProofPage: React.FC<ProofPageProps> = ({ data, backToMesPreuvesHref = '/badges' }) => {
   const { proof, view } = data;
   const isHolder = view === 'holder';
+  const isLinkView = view === 'link';
   const showHolderBlock =
     view !== 'organization' && Boolean(proof.holder_display && proof.holder_display.trim());
   const isPhone = useIsPhone();
@@ -114,6 +112,7 @@ const ProofPage: React.FC<ProofPageProps> = ({ data, backToMesPreuvesHref = '/pi
   }, [showPreuvesTab]);
   const [tab, setTab] = useState<TabId>('cadre');
   const [detailsOpen, setDetailsOpen] = useState(false);
+  const [showMontrer, setShowMontrer] = useState(false);
   const activeTab = tabs.includes(tab) ? tab : 'cadre';
 
   const showExportStar = data.european_export_ui_enabled && proof.exportable;
@@ -194,7 +193,7 @@ const ProofPage: React.FC<ProofPageProps> = ({ data, backToMesPreuvesHref = '/pi
     ? `Vos preuves dans cette formation · ${preuvesCount}`
     : `Preuves obtenues dans cette formation · ${preuvesCount}`;
 
-  const showFooterTop = !isHolder || showRights;
+  const showFooterTop = (isHolder && showRights) || isLinkView;
   const caps = isPhone ? 'tel-libelle-capitales' : 'libelle-capitales';
   const bandCaps = isPhone ? 'tel-bande-famille' : 'bande-famille';
   const plancher = isPhone ? 'tel-texte' : 'preuve-plancher';
@@ -440,66 +439,17 @@ const ProofPage: React.FC<ProofPageProps> = ({ data, backToMesPreuvesHref = '/pi
 
   const holderZone =
     isHolder && data.holder_zone ? (
-      <section className="ppg-holder-zone" aria-label="Zone de la titulaire">
-        <div className="ppg-hz-row">
-          <button
-            type="button"
-            className={`ppg-hz-btn ${isPhone ? 'tel-bouton' : 'preuve-partage'}`}
-            disabled={sharingClosed}
-          >
-            Partager
-          </button>
-          <button
-            type="button"
-            className={`ppg-hz-btn ghost ${isPhone ? 'tel-bouton' : 'preuve-partage'}`}
-            disabled={sharingClosed}
-          >
-            Montrer
-          </button>
-        </div>
-        {!sharingClosed && (
-          <div className={`ppg-hz-links ${isPhone ? 'tel-texte' : 'preuve-partage'}`}>
-            <span className="ppg-hz-links-strong">Vos liens</span>
-            {` · ${linksCount} sur ${linksMax}`}
-          </div>
-        )}
-        <div className="ppg-hz-pills">
-          <button type="button" className="ppg-hz-pill" disabled={sharingClosed}>
-            <span className="ppg-hz-icon-hit">
-              <img className="ppg-hz-icon" src={ICON_PERSONNE_PLUS} alt="" width={18} height={18} />
-            </span>
-            <span className="ppg-hz-pill-text">
-              <span className={`ppg-hz-pill-main ${isPhone ? 'tel-texte' : 'preuve-plancher'}`}>
-                Ajouter à un profil
-              </span>
-              <span className={`ppg-hz-pill-sub ${isPhone ? 'tel-texte' : 'preuve-plancher'}`}>
-                LinkedIn
-              </span>
-            </span>
-          </button>
-          {showEuropass && (
-            <button type="button" className="ppg-hz-pill ppg-hz-pill-eu" disabled={sharingClosed}>
-              <span className="ppg-hz-icon-hit">
-                <img className="ppg-hz-icon" src={ICON_EXPORTER} alt="" width={18} height={18} />
-              </span>
-              <span className="ppg-hz-pill-main">Exporter vers Europass</span>
-            </button>
-          )}
-          {showPdf && (
-            <button type="button" className="ppg-hz-pill" disabled={sharingClosed}>
-              <span className="ppg-hz-icon-hit">
-                <img className="ppg-hz-icon" src={ICON_TELECHARGER} alt="" width={18} height={18} />
-              </span>
-              <span className="ppg-hz-pill-main">Télécharger le PDF</span>
-            </button>
-          )}
-        </div>
-        {sharingClosed && (
-          <p className="ppg-hz-hint">
-            Pour cela, votre compte a besoin d’une adresse email vérifiée.
-          </p>
-        )}
-      </section>
+      <ProofHolderShareZone
+        proofNumber={proof.proof_number}
+        sharingClosed={sharingClosed}
+        linksCount={linksCount}
+        linksMax={linksMax}
+        isPhone={isPhone}
+        showEuropass={showEuropass}
+        showPdf={showPdf}
+        showOpen={showMontrer}
+        onShowOpenChange={setShowMontrer}
+      />
     ) : null;
 
   return (
@@ -678,13 +628,28 @@ const ProofPage: React.FC<ProofPageProps> = ({ data, backToMesPreuvesHref = '/pi
         )}
 
         <div className="ppg-verify">
-          <a href={vUrl} className="ppg-qr-frame" aria-label="Ouvrir la page de vérification">
-            {qrSize > 0 ? (
-              <img className="ppg-qr" src={qrSrc(vUrl, qrSize)} alt="" width={qrSize} height={qrSize} />
-            ) : (
-              <span className="ppg-qr" aria-hidden />
-            )}
-          </a>
+          {isHolder ? (
+            <button
+              type="button"
+              className="ppg-qr-frame"
+              aria-label="Montrer le QR code"
+              onClick={() => setShowMontrer(true)}
+            >
+              {qrSize > 0 ? (
+                <img className="ppg-qr" src={qrSrc(vUrl, qrSize)} alt="" width={qrSize} height={qrSize} />
+              ) : (
+                <span className="ppg-qr" aria-hidden />
+              )}
+            </button>
+          ) : (
+            <a href={vUrl} className="ppg-qr-frame" aria-label="Ouvrir la page de vérification">
+              {qrSize > 0 ? (
+                <img className="ppg-qr" src={qrSrc(vUrl, qrSize)} alt="" width={qrSize} height={qrSize} />
+              ) : (
+                <span className="ppg-qr" aria-hidden />
+              )}
+            </a>
+          )}
           <div className="ppg-verify-meta">
             <div className={`ppg-num-lab ${caps}`}>Numéro</div>
             <div className={`ppg-num ${isPhone ? 'tel-numero' : 'preuve-numero'}`}>
@@ -784,11 +749,11 @@ const ProofPage: React.FC<ProofPageProps> = ({ data, backToMesPreuvesHref = '/pi
                 <button type="button" className={`ppg-footer-rights ${plancher}`}>
                   Exercer mes droits
                 </button>
-              ) : (
+              ) : isLinkView ? (
                 <p className={`ppg-footer-shared ${plancher}`}>
                   Cette page est partagée par la personne concernée.
                 </p>
-              )}
+              ) : null}
             </div>
           ) : null}
           <div className="ppg-footer-discover">
