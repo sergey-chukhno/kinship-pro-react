@@ -66,6 +66,10 @@ import {
   rankPartnershipsByRecency,
 } from '../../utils/partnershipDisplay';
 import { useToast } from '../../hooks/useToast';
+import {
+  closeWithoutProofMessage,
+  projectProofNumberFromCloseResponse,
+} from '../../utils/projectCloseProof';
 import { LearningOutcome } from '../../data/mockFormations';
 import {
   newLearningOutcome,
@@ -479,12 +483,16 @@ const ProjectSpacePage: React.FC = () => {
     if (!projectId) return;
     setCloseSubmitting(true);
     try {
-      await closeProject(Number(projectId));
+      const closed = await closeProject(Number(projectId));
       setCloseOpen(false);
       await loadProject({ silent: true });
-      setBornProof(true);
+      if (projectProofNumberFromCloseResponse(closed)) {
+        setBornProof(true);
+      } else {
+        showError(closeWithoutProofMessage(closed));
+      }
     } catch (e: any) {
-      showError(e?.response?.data?.message || 'Clôture impossible.');
+      showError(e?.response?.data?.message || e?.response?.data?.details?.join?.(', ') || 'Clôture impossible.');
     } finally {
       setCloseSubmitting(false);
     }

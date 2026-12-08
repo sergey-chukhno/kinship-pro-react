@@ -18,6 +18,10 @@ import { deleteProject, getAllProjects, getAllUserProjects, getProjectById, getU
 import { getCompanyProjects, getSchoolProjects, getTeacherClasses } from '../../api/Dashboard';
 import { closeProject, createProject, getTeacherProjects, postMldsBilan } from '../../api/Projects';
 import {
+  closeWithoutProofMessage,
+  projectProofNumberFromCloseResponse,
+} from '../../utils/projectCloseProof';
+import {
   getContextFromPageType,
   getOrganizationType,
   mapApiProjectToFrontendProject,
@@ -1627,12 +1631,13 @@ const Projects: React.FC = () => {
       }
 
       // MLDS closure path: POST /mlds_bilan performs closure server-side.
+      let closedPayload: unknown = null;
       if (bilanData) {
         const payload = buildMldsBilanPayload(bilanData, proj.mlds_information ?? null);
-        await postMldsBilan(projectId, payload);
+        closedPayload = await postMldsBilan(projectId, payload);
       } else {
         // Standard closure path: explicit close endpoint.
-        await closeProject(projectId);
+        closedPayload = await closeProject(projectId);
       }
 
       // Update local state
@@ -1643,7 +1648,11 @@ const Projects: React.FC = () => {
       setIsCloseProjectModalOpen(false);
       setProjectToClose(null);
       if (proj.mlds_information == null) {
-        setBornProofProject({ ...proj, status: 'ended' });
+        if (projectProofNumberFromCloseResponse(closedPayload)) {
+          setBornProofProject({ ...proj, status: 'ended' });
+        } else {
+          showError(closeWithoutProofMessage(closedPayload));
+        }
         void fetchLifecycleCounts();
       }
     } catch (error: any) {

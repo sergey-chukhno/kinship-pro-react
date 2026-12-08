@@ -38,6 +38,10 @@ import CloseProjectModal from '../Modals/CloseProjectModal';
 import { getPersonalUserRoles } from '../../api/RegistrationRessource';
 import { useAppContext } from '../../context/AppContext';
 import { useToast } from '../../hooks/useToast';
+import {
+  closeWithoutProofMessage,
+  projectProofNumberFromCloseResponse,
+} from '../../utils/projectCloseProof';
 import { Project } from '../../types';
 import { getSelectedOrganizationId } from '../../utils/contextUtils';
 import { getOrganizationType, mapApiProjectToFrontendProject } from '../../utils/projectMapper';
@@ -967,12 +971,20 @@ const ProjectAffichePage: React.FC = () => {
     if (!projectId) return;
     setCloseSubmitting(true);
     try {
-      await closeProject(Number(projectId));
+      const closed = await closeProject(Number(projectId));
       setCloseOpen(false);
       await loadProject({ silent: true });
-      setBornProof(true);
+      if (projectProofNumberFromCloseResponse(closed)) {
+        setBornProof(true);
+      } else {
+        showError(closeWithoutProofMessage(closed));
+      }
     } catch (e: any) {
-      showError(e?.response?.data?.message || 'Impossible de clôturer le projet.');
+      showError(
+        e?.response?.data?.message ||
+          (Array.isArray(e?.response?.data?.details) ? e.response.data.details.join(', ') : null) ||
+          'Impossible de clôturer le projet.'
+      );
     } finally {
       setCloseSubmitting(false);
     }

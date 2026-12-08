@@ -33,6 +33,10 @@ import AddParticipantModal from '../Modals/AddParticipantModal';
 import BadgeAssignmentModal from '../Modals/AttestCompetenceModal';
 import CloseProjectBilanModal, { BilanData, buildMldsBilanPayload } from '../Modals/CloseProjectBilanModal';
 import CloseProjectBirthOverlay from '../Modals/CloseProjectBirthOverlay';
+import {
+  closeWithoutProofMessage,
+  projectProofNumberFromCloseResponse,
+} from '../../utils/projectCloseProof';
 import CloseProjectModal from '../Modals/CloseProjectModal';
 import AvatarImage, { DEFAULT_AVATAR_SRC } from '../UI/AvatarImage';
 import DeletedUserDisplay from '../Common/DeletedUserDisplay';
@@ -934,12 +938,13 @@ const ProjectManagement: React.FC = () => {
       }
 
       // MLDS closure path: POST /mlds_bilan performs closure server-side.
+      let closedPayload: unknown = null;
       if (bilanData) {
         const mldsPayload = buildMldsBilanPayload(bilanData, apiProjectData?.mlds_information ?? null);
-        await postMldsBilan(projectId, mldsPayload);
+        closedPayload = await postMldsBilan(projectId, mldsPayload);
       } else {
         // Standard closure path: explicit close endpoint.
-        await closeProject(projectId);
+        closedPayload = await closeProject(projectId);
       }
 
       const response = await getProjectById(projectId);
@@ -951,7 +956,14 @@ const ProjectManagement: React.FC = () => {
       setApiProjectData(apiProject);
       setIsCloseProjectModalOpen(false);
       if (!bilanData) {
-        setBornProof(true);
+        if (
+          projectProofNumberFromCloseResponse(closedPayload) ||
+          projectProofNumberFromCloseResponse(apiProject)
+        ) {
+          setBornProof(true);
+        } else {
+          showError(closeWithoutProofMessage(closedPayload || apiProject));
+        }
       }
     } catch (error: any) {
       console.error('Error closing project:', error);
