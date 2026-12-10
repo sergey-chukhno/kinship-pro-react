@@ -16,7 +16,7 @@ const QRCodePrintModal: React.FC<QRCodePrintModalProps> = ({ onClose, claimToken
   useEffect(() => {
     // Dynamically load QRCode library
     const script = document.createElement('script');
-    script.src = 'https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js';
+    script.src = `${process.env.PUBLIC_URL || ''}/vendor/qrcodejs/qrcode.min.js`;
     script.async = true;
     script.onload = () => {
       if (qrCodeRef.current && (window as any).QRCode) {
