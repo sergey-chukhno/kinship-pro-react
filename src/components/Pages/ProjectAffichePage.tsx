@@ -1011,7 +1011,7 @@ const ProjectAffichePage: React.FC = () => {
   useEffect(() => {
     if (!shareOpen || !shareUrl || !qrRef.current) return;
     const script = document.createElement('script');
-    script.src = 'https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js';
+    script.src = `${process.env.PUBLIC_URL || ''}/vendor/qrcodejs/qrcode.min.js`;
     script.async = true;
     script.onload = () => {
       if (qrRef.current && (window as any).QRCode) {
