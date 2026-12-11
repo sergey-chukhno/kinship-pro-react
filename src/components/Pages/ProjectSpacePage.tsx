@@ -1745,16 +1745,7 @@ const ProjectSpacePage: React.FC = () => {
               <section className="ps-sec">
                 <h2>
                   Financeurs ({funders.length})
-                  {!isEnded && (
-                    <button
-                      type="button"
-                      className="ps-add"
-                      disabled
-                      title="Disponible après mise en production D-FORMATION-SHARE-01"
-                    >
-                      + Ajouter un financeur
-                    </button>
-                  )}
+                  {/* + Ajouter un financeur : réactiver à la MEP de la 24 (plus de teaser disabled / title spec). */}
                 </h2>
                 {funders.map((f) => (
                   <div key={f.id} className="ps-prow">
@@ -1858,10 +1849,19 @@ const ProjectSpacePage: React.FC = () => {
                 <button
                   type="button"
                   className="ps-tile"
+                  id="ps-preuves-tile"
                   onClick={() => {
+                    // Patrick envoi 2 / 05: stay on Espace de gestion — never old « Gestion du projet »
                     setSelectedProject(project);
-                    setCurrentPage('project-management');
-                    navigate('/project-management');
+                    setTab('gestion');
+                    setCurrentPage('project-space');
+                    navigate('/project-space');
+                    requestAnimationFrame(() => {
+                      document.getElementById('ps-preuves-tile')?.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'nearest',
+                      });
+                    });
                   }}
                 >
                   <div className="big">{project.badges || 0}</div>

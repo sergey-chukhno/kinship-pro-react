@@ -13,6 +13,7 @@ import BadgeExportModal from '../Modals/BadgeExportModal';
 import BadgeExplorer from './BadgeExplorer';
 import MesCompetences from '../Cartographie/MesCompetences';
 import CompetenceCatalogue from '../Cartographie/CompetenceCatalogue';
+import MesPreuvesList from '../MesPreuves/MesPreuvesList';
 import { getBadges, getUserBadges } from '../../api/Badges';
 import { RadarChartByCompetenceStats } from '../Charts/RadarChartByCompetenceStats';
 import { getSchoolAssignedBadges, getCompanyAssignedBadges, getTeacherAssignedBadges } from '../../api/Dashboard';
@@ -67,7 +68,7 @@ const Badges: React.FC = () => {
   const [activeTab, setActiveTab] = useState<'cartography' | 'explorer'>('cartography');
 
   // Personal user: main tab "Ma cartographie" | "Mes statistiques" (default cartography)
-  const [userMainTab, setUserMainTab] = useState<'cartography' | 'statistics'>('cartography');
+  const [userMainTab, setUserMainTab] = useState<'preuves' | 'cartography' | 'statistics'>('preuves');
   const [cartoSubView, setCartoSubView] = useState<'mine' | 'catalogue'>('mine');
   // Mes statistiques: identity = catalog_key
   const [selectedSeriesStats, setSelectedSeriesStats] = useState<string>(CATALOG_KEY_SOFT_SKILLS);
@@ -510,7 +511,7 @@ const Badges: React.FC = () => {
             <div className="section-title-row">
               <div className="section-title-left">
                 <img src="/icons_logo/Icon=Badges.svg" alt="Preuves" className="section-icon" />
-                <h2>Mes preuves de compétences</h2>
+                <h2>{userMainTab === 'preuves' ? 'Mes preuves' : 'Mes preuves de compétences'}</h2>
               </div>
               {userMainTab === 'cartography' && (
                 <div className="badges-actions">
@@ -524,6 +525,13 @@ const Badges: React.FC = () => {
               )}
             </div>
             <div className="badges-user-tabs">
+              <button
+                type="button"
+                className={`badges-user-tab ${userMainTab === 'preuves' ? 'active' : ''}`}
+                onClick={() => setUserMainTab('preuves')}
+              >
+                Mes preuves
+              </button>
               <button
                 type="button"
                 className={`badges-user-tab ${userMainTab === 'cartography' ? 'active' : ''}`}
@@ -540,6 +548,10 @@ const Badges: React.FC = () => {
               </button>
             </div>
           </>
+        )}
+
+        {state.showingPageType === 'user' && userMainTab === 'preuves' && activeTab === 'cartography' && (
+          <MesPreuvesList />
         )}
 
         {/* Mes statistiques: Compétences par niveau (filters + radar chart) */}

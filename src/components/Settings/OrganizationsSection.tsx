@@ -1,6 +1,7 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { getPersonalUserOrganizations, joinSchool, joinCompany, getJoinableCompaniesForMinor } from '../../api/Projects';
 import { removeSchoolAssociation, removeCompanyAssociation } from '../../api/UserDashBoard/Profile';
+import { getCurrentUser } from '../../api/Authentication';
 import { useSchoolSearch } from '../../hooks/useSchoolSearch';
 import { useToast } from '../../hooks/useToast';
 import { useStudentCodeReadOnly } from '../../hooks/useStudentCodeReadOnly';
@@ -19,9 +20,27 @@ interface Organization {
   my_status?: string;
 }
 
+function mapOrgRow(raw: any): Organization {
+  const status = raw?.my_status || raw?.status || raw?.membership_status;
+  return {
+    id: Number(raw.id),
+    name: raw.name || '',
+    city: raw.city,
+    logo_url: raw.logo_url,
+    my_role: raw.my_role || raw.role,
+    my_status: status ? String(status) : undefined,
+  };
+}
+
 const OrganizationsSection: React.FC = () => {
-  const { state } = useAppContext();
+  const { state, setUser } = useAppContext();
+  const userRef = useRef(state.user);
+  userRef.current = state.user;
   const { showSuccess, showError } = useToast();
+  const showErrorRef = useRef(showError);
+  showErrorRef.current = showError;
+  const setUserRef = useRef(setUser);
+  setUserRef.current = setUser;
   const { guardWrite } = useStudentCodeReadOnly();
   const [schools, setSchools] = useState<Organization[]>([]);
   const [companies, setCompanies] = useState<Organization[]>([]);
@@ -91,32 +110,77 @@ const OrganizationsSection: React.FC = () => {
     return () => clearTimeout(timer);
   }, [companySearchQuery, isMinorPersonalUser]);
 
-  const loadOrganizations = useCallback(async () => {
-    setIsLoading(true);
+  /** Refresh available_contexts so « Changer d'organisation » updates without full page reload. */
+  const refreshUserContexts = useCallback(async () => {
+    try {
+      const res = await getCurrentUser();
+      const user = res?.data?.data ?? res?.data ?? res;
+      if (!user) return;
+      const base = userRef.current;
+      setUserRef.current({
+        ...(base || {}),
+        ...user,
+        name: user.full_name || user.name || base?.name || '',
+        available_contexts: user.available_contexts ?? base?.available_contexts,
+      });
+    } catch (error) {
+      console.error('Error refreshing user contexts:', error);
+    }
+  }, []);
+
+  /** Stable loader — showError/setUser via refs to avoid remount blink loop. */
+  const loadOrganizations = useCallback(async (opts?: { silent?: boolean }) => {
+    const silent = Boolean(opts?.silent);
+    if (!silent) setIsLoading(true);
     try {
       const response = await getPersonalUserOrganizations();
-      setSchools(response.data.schools || []);
-      setCompanies(response.data.companies || []);
+      setSchools((response.data.schools || []).map(mapOrgRow));
+      setCompanies((response.data.companies || []).map(mapOrgRow));
     } catch (error) {
       console.error('Error loading organizations:', error);
-      showError('Erreur lors du chargement des organisations');
+      showErrorRef.current('Erreur lors du chargement des organisations');
     } finally {
-      setIsLoading(false);
+      if (!silent) setIsLoading(false);
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   useEffect(() => {
-    loadOrganizations();
+    void loadOrganizations();
   }, [loadOrganizations]);
+
+  // When admin accepts elsewhere, pick up confirmed school in switcher without hard reload
+  useEffect(() => {
+    const onFocus = () => {
+      void loadOrganizations({ silent: true });
+      void refreshUserContexts();
+    };
+    window.addEventListener('focus', onFocus);
+    return () => window.removeEventListener('focus', onFocus);
+  }, [loadOrganizations, refreshUserContexts]);
 
   const handleJoinSchool = async (schoolId: number) => {
     if (!guardWrite()) return;
+    const fromSearch = schoolSearchResults.find((s) => s.id === schoolId);
     try {
       await joinSchool(schoolId);
       showSuccess('Demande d\'adhésion envoyée avec succès');
       setSchoolSearchQuery('');
-      await loadOrganizations();
+      await loadOrganizations({ silent: true });
+      // Patrick 03: show « En attente » immediately even if API omits pending rows
+      setSchools((prev) => {
+        if (prev.some((s) => Number(s.id) === Number(schoolId))) return prev;
+        if (!fromSearch) return prev;
+        return [
+          ...prev,
+          {
+            id: fromSearch.id,
+            name: fromSearch.name,
+            city: fromSearch.city,
+            my_status: 'pending',
+          },
+        ];
+      });
+      await refreshUserContexts();
     } catch (error: any) {
       const errorMessage = error.response?.data?.message || error.response?.data?.error || 'Erreur lors de la demande d\'adhésion';
       showError(errorMessage);
@@ -129,7 +193,7 @@ const OrganizationsSection: React.FC = () => {
       await joinCompany(companyId);
       showSuccess('Demande d\'adhésion envoyée avec succès');
       setCompanySearchQuery('');
-      await loadOrganizations();
+      await loadOrganizations({ silent: true });
     } catch (error: any) {
       const errorMessage = error.response?.data?.message || error.response?.data?.error || 'Erreur lors de la demande d\'adhésion';
       showError(errorMessage);
@@ -146,7 +210,7 @@ const OrganizationsSection: React.FC = () => {
     try {
       await removeSchoolAssociation(schoolId);
       showSuccess('Association avec l\'école supprimée avec succès');
-      await loadOrganizations();
+      await loadOrganizations({ silent: true });
     } catch (error: any) {
       const errorMessage = error.response?.data?.message || error.response?.data?.error || 'Erreur lors de la suppression de l\'association';
       showError(errorMessage);
@@ -165,7 +229,7 @@ const OrganizationsSection: React.FC = () => {
     try {
       await removeCompanyAssociation(companyId);
       showSuccess('Association avec l\'entreprise supprimée avec succès');
-      await loadOrganizations();
+      await loadOrganizations({ silent: true });
     } catch (error: any) {
       const errorMessage = error.response?.data?.message || error.response?.data?.error || 'Erreur lors de la suppression de l\'association';
       showError(errorMessage);
@@ -291,7 +355,7 @@ const OrganizationsSection: React.FC = () => {
 
           {/* Add Company */}
           <div className="add-organization">
-            <h4>Rejoindre une entreprise</h4>
+            <h4>Rejoindre une organisation</h4>
             <div className="search-container">
               <input
                 type="text"
@@ -334,7 +398,7 @@ const OrganizationsSection: React.FC = () => {
 
           {/* My Companies */}
           <div className="my-organizations">
-            <h4>Mes entreprises</h4>
+            <h4>Mes organisations</h4>
             {companies.length === 0 ? (
               <p className="no-organizations">Aucune entreprise associée</p>
             ) : (

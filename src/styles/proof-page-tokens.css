@@ -1,0 +1,5 @@
+/**
+ * DÉPRÉCIÉ — la page preuve importe désormais kinship-tokens.css (Design System Patrick 27/11).
+ * Conservé vide pour éviter les imports résiduels.
+ */
+@import './kinship-tokens.css';

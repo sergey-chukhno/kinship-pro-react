@@ -1639,7 +1639,7 @@ const Dashboard: React.FC = () => {
         </div>
         {isUnder15(state.user?.birthday) && (
           <div className="checkin-alert" style={{ margin: '0 0 1rem', backgroundColor: '#e0f2fe', borderColor: '#0ea5e9', color: '#0c4a6e' }}>
-            Vous avez moins de 15 ans. Votre compte dispose de fonctionnalités limitées. Vous pouvez toutefois participer aux projets de vos établissements ou organisations et recevoir des preuves de compétences.
+            Vous participez aux projets de vos établissements et organisations, et vous recevez vos preuves de compétence.
           </div>
         )}
         {FEATURE_PIK_REMISE && showPikEncart && (
@@ -1872,13 +1872,13 @@ const Dashboard: React.FC = () => {
             {state.showingPageType === 'pro' && (
               <div className="flex gap-2 items-center">
                 <img src="/icons_logo/Icon=Tableau de bord.svg" alt="Tableau de bord" className="section-icon" />
-                <span>{isFunderDashboard ? 'Tableau de bord financeur' : `Tableau de bord de ${organizationDisplayName}`}</span>
+                <span>{isFunderDashboard ? 'Tableau de bord financeur' : `Tableau de bord — ${organizationDisplayName}`}</span>
               </div>
             )}
             {state.showingPageType !== 'teacher' && state.showingPageType !== 'pro' && (
               <div className="flex gap-2 items-center">
                 <img src="/icons_logo/Icon=Tableau de bord.svg" alt="Tableau de bord" className="section-icon" />
-                <span>Tableau de bord de {organizationDisplayName}</span>
+                <span>Tableau de bord — {organizationDisplayName}</span>
               </div>
             )}
           </div>

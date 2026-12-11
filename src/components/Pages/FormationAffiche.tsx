@@ -385,7 +385,7 @@ const FormationAffiche: React.FC = () => {
         <button type="button" className="fa-back" onClick={back} aria-label="Retour">
           ←
         </button>
-        <h1>{isSessionFlow ? 'Affiche de la session' : 'La formation'}</h1>
+        <h1>{isSessionFlow ? 'Fiche de la session' : 'La formation'}</h1>
         <div className="fa-actions">
           {isSessionFlow && liveSession && !liveSession.startDeclared && (
             <button type="button" className="fa-btn amber" onClick={() => setDeclareStartOpen(true)}>
@@ -451,8 +451,11 @@ const FormationAffiche: React.FC = () => {
               {formatFr(formation.startDate)} au {formatFr(formation.endDate)}.
             </p>
             <div className="fa-fige">
-              Les participants sont informés. Le financeur associé est informé du début. Les dates ne
-              se modifient plus.
+              Les participants sont informés.
+              {liveSession.hasFunders
+                ? ' Le financeur associé est informé du début.'
+                : ''}{' '}
+              Les dates ne se modifient plus.
             </div>
             <div className="fa-dialog-actions">
               <button type="button" className="fa-btn ghost" onClick={() => setDeclareStartOpen(false)}>

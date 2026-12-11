@@ -12,6 +12,7 @@ import { useAppContext } from '../../context/AppContext';
 import {
   addSessionSeance,
   cacheFormationSession,
+  canShowCloseFormationSessionCta,
   formatSessionDateFr,
   getSelectedSessionId,
   getSessionById,
@@ -236,18 +237,22 @@ const FormationSessionAffichePage: React.FC = () => {
         !endDeclared &&
         !sessionClosed;
   const showDeclareEndCta = canDeclareEnd;
-  const canCloseSession =
-    session.canCloseProject !== undefined
-      ? session.canCloseProject && !sessionClosed
-      : viewerRole === 'structure' && endDeclared && !sessionClosed;
-  const showCloseSessionCta = canCloseSession;
+  const showCloseSessionCta = canShowCloseFormationSessionCta(session, {
+    endDeclaredMock: closeMock.endDeclared,
+    closedMock: closeMock.closed,
+    viewerIsStructure: viewerRole === 'structure',
+  });
   const showPresenceCta =
     (viewerRole === 'formateur' || isResponsibleTrainer) &&
     session.startDeclared &&
     session.attendanceSurveyOptIn &&
     !sessionClosed;
   const showCreateSeanceCta =
-    viewerRole === 'structure' && !isResponsibleTrainer && !endDeclared && !sessionClosed;
+    viewerRole === 'structure' &&
+    !isResponsibleTrainer &&
+    !endDeclared &&
+    !sessionClosed &&
+    hero !== 'ended';
 
   const openClosePanel = async () => {
     const juryDecisions: Record<string, 'valid' | 'invalid'> = {};
@@ -324,12 +329,12 @@ const FormationSessionAffichePage: React.FC = () => {
   const failedCerts = closeMock.certificates.filter((c) => c.status === 'failed').length;
 
   return (
-    <section className="fa-page fa-session fsa-page" aria-label="Affiche de la session">
+    <section className="fa-page fa-session fsa-page" aria-label="Fiche de la session">
       <div className="fa-head">
         <button type="button" className="fa-back" onClick={back} aria-label="Retour">
           ←
         </button>
-        <h1>Affiche de la session</h1>
+        <h1>Fiche de la session</h1>
         <div className="fa-actions">
           {primaryCta && (
             <button
@@ -542,7 +547,7 @@ const FormationSessionAffichePage: React.FC = () => {
           <>
             <div className="fsa-rowhead">
               <h3 className="fsa-h">Séances ({session.seances.length})</h3>
-              {viewerRole === 'structure' && (
+              {showCreateSeanceCta && (
                 <button
                   type="button"
                   className="fa-btn ghost"
@@ -564,7 +569,7 @@ const FormationSessionAffichePage: React.FC = () => {
                       <div className="fa-sub">
                         {[
                           formatSessionDateFr(s.dateIso),
-                          s.timeRange,
+                          // Hours hidden until BE persists them (Patrick 23/11).
                           s.place,
                         ]
                           .filter(Boolean)
@@ -631,8 +636,11 @@ const FormationSessionAffichePage: React.FC = () => {
               {formatSessionDateFr(session.startDate)} au {formatSessionDateFr(session.endDate)}.
             </p>
             <div className="fa-fige">
-              Les participants sont informés. Le financeur associé est informé du début. Les dates ne
-              se modifient plus.
+              Les participants sont informés.
+              {session.hasFunders
+                ? ' Le financeur associé est informé du début.'
+                : ''}{' '}
+              Les dates ne se modifient plus.
             </div>
             <div className="fa-dialog-actions">
               <button type="button" className="fa-btn ghost" onClick={() => setDeclareOpen(false)}>

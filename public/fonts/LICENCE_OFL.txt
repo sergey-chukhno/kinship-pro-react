@@ -1,0 +1,5 @@
+These font files (Poppins, Dancing Script) are licensed under the SIL Open Font License, Version 1.1.
+See https://scripts.sil.org/OFL
+
+Font Awesome Free 6.4.0 (icons under public/vendor/fontawesome) — Font Awesome Free License
+(Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT). https://fontawesome.com/license/free

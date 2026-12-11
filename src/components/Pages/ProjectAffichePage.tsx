@@ -113,7 +113,7 @@ const INNER_AFFICHE_TABS_BASE: [AfficheTab, string][] = [
   ['requests', 'Demandes'],
   ['participants', 'Participants'],
   ['teams', 'Équipes'],
-  ['proofs', 'Preuves de compétences'],
+  ['proofs', 'Preuves de compétence'],
   ['documents', 'Documents'],
 ];
 
@@ -193,7 +193,13 @@ function memberId(member: any): string {
 }
 
 function orgRoleLabel(member: any): string {
-  const role = member?.role || member?.organization_role || member?.user?.role || '';
+  const role =
+    member?.role_in_system ||
+    member?.user?.role_in_system ||
+    member?.role ||
+    member?.organization_role ||
+    member?.user?.role ||
+    '';
   return role ? translateRole(role) : 'Membre';
 }
 
@@ -761,8 +767,8 @@ const ProjectAffichePage: React.FC = () => {
       setMembers(Array.isArray(mem) ? mem : []);
       refreshStats();
       setPersonQuery('');
-      setAddedFlash(`${memberName(person)} ajouté — ${role}, automatiquement.`);
-      showSuccess(`${memberName(person)} ajouté.`);
+      setAddedFlash(`${memberName(person)} rejoint le projet — ${role}, automatiquement.`);
+      showSuccess(`${memberName(person)} rejoint le projet.`);
     } catch (e: any) {
       showError(e?.response?.data?.message || 'Impossible d’ajouter cette personne.');
     }
@@ -808,7 +814,7 @@ const ProjectAffichePage: React.FC = () => {
       setMembers(Array.isArray(mem) ? mem : []);
       refreshStats();
       const name = `${prepFirst.trim()} ${prepLast.trim()}`;
-      setAddedFlash(`${name} ajouté — Participant, automatiquement.`);
+      setAddedFlash(`${name} rejoint le projet — Participant, automatiquement.`);
       setPrepFirst('');
       setPrepLast('');
       setPrepBirth('');
@@ -1005,7 +1011,7 @@ const ProjectAffichePage: React.FC = () => {
   useEffect(() => {
     if (!shareOpen || !shareUrl || !qrRef.current) return;
     const script = document.createElement('script');
-    script.src = 'https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js';
+    script.src = `${process.env.PUBLIC_URL || ''}/vendor/qrcodejs/qrcode.min.js`;
     script.async = true;
     script.onload = () => {
       if (qrRef.current && (window as any).QRCode) {
@@ -1287,9 +1293,7 @@ const ProjectAffichePage: React.FC = () => {
           {error && <div className="pa-error">{error}</div>}
 
           <div className="pa-hero">
-            <div className="pa-cover" style={project.image ? { backgroundImage: `url(${project.image})` } : undefined}>
-              {!project.image && <span className="ph">couverture — 2 photos max</span>}
-            </div>
+            <div className="pa-cover" style={project.image ? { backgroundImage: `url(${project.image})` } : undefined} />
             <div className="pa-hbody">
               <div className="pa-staterow">
                 <span className={`pa-chip ${status.cls}`}>{status.label}</span>
@@ -1314,9 +1318,7 @@ const ProjectAffichePage: React.FC = () => {
                     <div className="pa-proof-banner-title">Preuve Projet — générée à la clôture</div>
                     <div className="pa-proof-banner-sub">Authentique et vérifiable.</div>
                   </div>
-                  <button type="button" className="pa-proof-banner-open" onClick={openBornProofPage}>
-                    Ouvrir la preuve
-                  </button>
+                  {/* Patrick envoi 2 / 07: « Ouvrir la preuve » hidden until Preuve Projet page is on */}
                 </div>
               )}
               {desc && <div className="pa-desc">{descShort}</div>}
@@ -1326,8 +1328,14 @@ const ProjectAffichePage: React.FC = () => {
                 </button>
               )}
               <div className="pa-metarow">
-                <span>👥 {participantCount} participants</span>
-                <span>🏅 {proofCount} preuves de compétences</span>
+                <span>
+                  👥 {participantCount} participant{participantCount === 1 ? '' : 's'}
+                </span>
+                {proofCount > 0 && (
+                  <span>
+                    🏅 {proofCount} preuve{proofCount > 1 ? 's' : ''} de compétence
+                  </span>
+                )}
               </div>
               {(project.pathways || []).length > 0 && (
                 <>
@@ -1406,7 +1414,7 @@ const ProjectAffichePage: React.FC = () => {
                   </div>
                 ))}
                 {(project.coResponsibles || []).length > 0 && (
-                  <div className="pa-graygl">Il ajoute des membres de son organisation uniquement et atteste des compétences.</div>
+                  <div className="pa-graygl">Ajoute des membres de son organisation uniquement et atteste des compétences.</div>
                 )}
 
                 <div className="pa-elabel">
@@ -1544,20 +1552,8 @@ const ProjectAffichePage: React.FC = () => {
                   <>
                     <div className="pa-elabel">
                       Financeurs ({funders.length}) ⓘ
-                      {canGovern && (
-                        <button
-                          type="button"
-                          disabled
-                          title="Disponible après mise en production D-FORMATION-SHARE-01"
-                        >
-                          + Ajouter un financeur
-                        </button>
-                      )}
+                      {/* + Ajouter un financeur : réactiver à la MEP de la 24 (plus de teaser disabled / title spec). */}
                     </div>
-                    {funders.length === 0 && !canGovern && <div className="pa-finrow">Aucun financeur rattaché.</div>}
-                    {funders.length === 0 && canGovern && addPanel !== 'funder' && (
-                      <div className="pa-finrow">Aucun financeur — visible par l’équipe et les partenaires, jamais par les visiteurs.</div>
-                    )}
                     {funders.map((f) => (
                       <div key={f.id} className="pa-erow">
                         <div className="pa-logo">{f.initials || initialsOf(f.name)}</div>
@@ -1573,7 +1569,12 @@ const ProjectAffichePage: React.FC = () => {
                         </div>
                       </div>
                     ))}
-                    <div className="pa-graygl">Visible par l’équipe et les partenaires — jamais par les visiteurs. Un financeur n’est pas un partenaire.</div>
+                    {funders.length > 0 && (
+                      <div className="pa-graygl">
+                        Visible par l’équipe et les partenaires — jamais par les visiteurs. Un
+                        financeur n’est pas un partenaire.
+                      </div>
+                    )}
                   </>
                 )}
               </>
@@ -1626,7 +1627,7 @@ const ProjectAffichePage: React.FC = () => {
                     </div>
                     <div className="pa-kpi">
                       <div className="n">{proofCount}</div>
-                      <div className="l">Preuves de compétences</div>
+                      <div className="l">Preuves de compétence</div>
                       <span className="t">{stats?.badges.this_month ? `+${stats.badges.this_month} ce mois` : 'Attestées'}</span>
                     </div>
                   </div>
@@ -1706,7 +1707,7 @@ const ProjectAffichePage: React.FC = () => {
                     )}
                   </h4>
                   {isCoOwner && !isOwner && (
-                    <p className="pa-hint">Elle voit tous les participants — seul l’ajout est cloisonné à son organisation.</p>
+                    <p className="pa-hint">Voit tous les participants — seul l’ajout est cloisonné à son organisation.</p>
                   )}
                   <div className="pa-vswitch">
                     <button type="button" className={`pa-vsw ${participantView === 'cards' ? 'on' : ''}`} onClick={() => setParticipantView('cards')}>▦ Cartes</button>
@@ -1967,7 +1968,7 @@ const ProjectAffichePage: React.FC = () => {
 
               {canSeeInner && tab === 'proofs' && (
                 <div className="pa-sec">
-                  <h4>Preuves de compétences attestées ({filteredBadges.length})</h4>
+                  <h4>Preuves de compétence attestées ({filteredBadges.length})</h4>
                   <div className="pa-filters">
                     <div className="pa-fbox">
                       <b>Par série</b>

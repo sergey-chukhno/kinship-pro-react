@@ -28,7 +28,8 @@ export interface FormationSessionSeance {
   id: string;
   label: string;
   dateIso: string;
-  timeRange: string;
+  /** Omitted until BE persists hours (Patrick: date only, no fake 09h00—12h30). */
+  timeRange?: string;
   status: 'planned' | 'open' | 'closed' | 'cancelled';
   place?: string;
 }
@@ -66,6 +67,8 @@ export interface FormationSession {
   } | null;
   /** BE ProjectProofNumber — null until close; never invent on FE. */
   proofNumber?: string | null;
+  /** BE has_funders — gate « financeur associé est informé » on declare start. */
+  hasFunders?: boolean;
   attendanceSurveyOptIn: boolean;
   people: FormationSessionPerson[];
   seances: FormationSessionSeance[];

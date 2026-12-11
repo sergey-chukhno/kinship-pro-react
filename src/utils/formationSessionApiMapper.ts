@@ -202,6 +202,7 @@ export function projectToFormationSession(
         }
       : null,
     proofNumber: extractProofNumber(p),
+    hasFunders: Boolean(p.has_funders),
     attendanceSurveyOptIn: false,
     people,
     seances: [
@@ -209,7 +210,6 @@ export function projectToFormationSession(
         id: `seance-${p.id}-1`,
         label: 'Séance 1',
         dateIso: startDate,
-        timeRange: '09h00 — 12h30',
         status: 'planned',
       },
     ],

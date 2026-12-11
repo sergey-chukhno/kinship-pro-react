@@ -123,7 +123,7 @@ export const getUserBadges = async (
     badge_id?: number;
     all_statuses?: boolean;
   }
-): Promise<{ data: any[]; meta: any }> => {
+): Promise<{ data: any[]; meta: any; project_proofs: any[] }> => {
   const params = new URLSearchParams();
   params.append('page', page.toString());
   params.append('per_page', perPage.toString());
@@ -152,7 +152,8 @@ export const getUserBadges = async (
   const response = await apiClient.get(`/api/v1/users/me/badges?${params.toString()}`);
   return {
     data: response.data?.data || [],
-    meta: response.data?.meta || {}
+    meta: response.data?.meta || {},
+    project_proofs: Array.isArray(response.data?.project_proofs) ? response.data.project_proofs : [],
   };
 };
 

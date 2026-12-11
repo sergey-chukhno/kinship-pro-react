@@ -144,7 +144,7 @@ const FormateurSessionTodoTile: React.FC = () => {
         id: `pres-${presenceSession.id}`,
         accent: '#115E59',
         kicker: seance
-          ? `Aujourd'hui · ${seance.timeRange.split('—')[0]?.trim() || '9h00'}${seance.place ? ` — ${seance.place}` : ''}`
+          ? `Aujourd'hui · ${formatSessionDateFr(seance.dateIso)}${seance.place ? ` — ${seance.place}` : ''}`
           : "Aujourd'hui",
         title: seance ? seance.label : 'Séance du jour',
         sub: formatParticipantLine(pCount, presenceSession.title),
@@ -188,7 +188,7 @@ const FormateurSessionTodoTile: React.FC = () => {
         kicker: `Début prévu le ${formatSessionDateFr(session.startDate)}`,
         title: session.title,
         sub: `${participantCountLabel(pCount)} · ${session.seances.length} séance${session.seances.length > 1 ? 's' : ''} planifiée${session.seances.length > 1 ? 's' : ''}`,
-        cta: "Voir l'affiche →",
+        cta: 'Voir la fiche de la session →',
         onClick: () => {
           openSessionAffiche(session.id, 'formateur');
           setCurrentPage('formation-affiche');
