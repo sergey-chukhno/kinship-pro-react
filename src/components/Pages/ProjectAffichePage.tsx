@@ -52,6 +52,7 @@ import { shouldShowEndDateWarningBanner } from '../../utils/projectStateGuards';
 import { funderCardInformedLine } from '../../utils/funderInformedLabel';
 import { translateRole } from '../../utils/roleTranslations';
 import { displayCivilLabel, displayPersonName } from '../../utils/civilDataErased';
+import { getPublicProofPath } from '../../utils/publicProofRoute';
 import { displayLabelForCatalogKey } from '../../constants/catalogSeries';
 import {
   badgeMatchesSeriesIdentity,
@@ -1164,9 +1165,9 @@ const ProjectAffichePage: React.FC = () => {
   const showTabs = canSeeInner || (isVisitor && hasPublicDocuments);
   const afficheTabs = canSeeInner ? INNER_AFFICHE_TABS : ([['documents', 'Documents']] as [AfficheTab, string][]);
 
-  const openProof = (badge: any) => {
-    const token = String(badge.share_token || '').trim();
-    if (token) navigate(`/pb/${token}`);
+  const openProof = (badge: { share_token?: string | null; proof_type?: string | null }) => {
+    const path = getPublicProofPath(badge.share_token, badge.proof_type);
+    if (path) navigate(path);
   };
 
   if (loading) {
