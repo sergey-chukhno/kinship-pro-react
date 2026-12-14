@@ -21,6 +21,12 @@ describe('getPublicProofPath (non-regression Point 12)', () => {
     );
   });
 
+  it('infers PE from proof_number when proof_type is omitted', () => {
+    expect(
+      getPublicProofPath('XAESM0P0CUC5NBDM', null, 'PE·2026·FR·V0RXTCUC8R')
+    ).toBe('/pe/XAESM0P0CUC5NBDM');
+  });
+
   it('returns null without token', () => {
     expect(getPublicProofPath(null)).toBeNull();
     expect(getPublicProofPath('')).toBeNull();

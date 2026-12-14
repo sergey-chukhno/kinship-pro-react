@@ -1165,8 +1165,12 @@ const ProjectAffichePage: React.FC = () => {
   const showTabs = canSeeInner || (isVisitor && hasPublicDocuments);
   const afficheTabs = canSeeInner ? INNER_AFFICHE_TABS : ([['documents', 'Documents']] as [AfficheTab, string][]);
 
-  const openProof = (badge: { share_token?: string | null; proof_type?: string | null }) => {
-    const path = getPublicProofPath(badge.share_token, badge.proof_type);
+  const openProof = (badge: {
+    share_token?: string | null;
+    proof_type?: string | null;
+    proof_number?: string | null;
+  }) => {
+    const path = getPublicProofPath(badge.share_token, badge.proof_type, badge.proof_number);
     if (path) navigate(path);
   };
 
