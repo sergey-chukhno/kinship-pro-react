@@ -1676,7 +1676,7 @@ const Projects: React.FC = () => {
       console.warn('[Projects] Supprimer — bloqué (projet terminé)', project.id);
       return;
     }
-    if (project.status !== 'draft' && project.status !== 'archived') {
+    if (project.status !== 'draft') {
       console.warn('[Projects] Supprimer — bloqué (statut non supprimable)', project.status);
       return;
     }
@@ -2703,7 +2703,7 @@ const Projects: React.FC = () => {
               const canDeleteProject =
                 canDelete &&
                 !isProjectEnded &&
-                (project.status === 'draft' || project.status === 'archived');
+                project.status === 'draft';
               const canDuplicateProject =
                 isProjectEnded &&
                 isOwner &&
