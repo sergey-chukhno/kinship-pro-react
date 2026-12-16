@@ -1,4 +1,12 @@
 {
+  "headers": [
+    {
+      "source": "/proof/(.*)",
+      "headers": [
+        { "key": "X-Robots-Tag", "value": "noindex, nofollow" }
+      ]
+    }
+  ],
   "rewrites": [
     {
       "source": "/proof/:token",
