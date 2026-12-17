@@ -23,6 +23,7 @@ import {
   ProofProgramItem,
   ProofProofsBlock,
   ProofSeries,
+  ProofSeriesItem,
   ProofTimeline,
   ProofTrust,
 } from '../types/proofPage';
@@ -137,23 +138,42 @@ function normalizeTimeline(raw: unknown): ProofTimeline {
   };
 }
 
+function normalizeEsco(raw: unknown): ProofProgramItem['esco'] {
+  if (!raw || typeof raw !== 'object') return null;
+  const e = asRecord(raw);
+  return {
+    label: strOrNull(e.label) || '',
+    uri: strOrNull(e.uri) || '',
+    match: strOrNull(e.match) || '',
+  };
+}
+
 function normalizeProgramItem(raw: unknown): ProofProgramItem {
   const r = asRecord(raw);
-  const escoRaw = r.esco;
-  let esco: ProofProgramItem['esco'] = null;
-  if (escoRaw && typeof escoRaw === 'object') {
-    const e = asRecord(escoRaw);
-    esco = {
-      label: strOrNull(e.label) || '',
-      uri: strOrNull(e.uri) || '',
-      match: strOrNull(e.match) || '',
-    };
-  }
   return {
     badge_label: strOrNull(r.badge_label) || '',
     date: strOrNull(r.date),
-    esco,
+    esco: normalizeEsco(r.esco),
     open_path: strOrNull(r.open_path),
+  };
+}
+
+function normalizeSeriesItem(raw: unknown): ProofSeriesItem {
+  const r = asRecord(raw);
+  return {
+    badge_label: strOrNull(r.badge_label) || '',
+    date: strOrNull(r.date) || '',
+    level_label: strOrNull(r.level_label),
+    esco: normalizeEsco(r.esco),
+    open_path: strOrNull(r.open_path),
+  };
+}
+
+function normalizeSeries(raw: unknown): ProofSeries {
+  const r = asRecord(raw);
+  return {
+    series_name: strOrNull(r.series_name) || '',
+    items: asArray(r.items).map(normalizeSeriesItem),
   };
 }
 
@@ -184,7 +204,7 @@ function normalizeProofs(raw: unknown): ProofProofsBlock {
   return {
     empty: boolOrFalse(r.empty),
     validation,
-    series: asArray(r.series) as ProofSeries[],
+    series: asArray(r.series).map(normalizeSeries),
     program: asArray(r.program).map(normalizeProgramItem),
     presences,
     results_note: strOrNull(r.results_note),

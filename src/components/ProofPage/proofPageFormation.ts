@@ -44,13 +44,29 @@ export function formatShortDate(isoDate: string): string {
   return d.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', year: 'numeric' });
 }
 
-/** Compte affiché pour le titre de l’onglet Preuves (validation + compétences + présences). */
+/** Items attestés dans proofs.series (projets standard). */
+export function countSeriesProofItems(proof: ProofCore): number {
+  return proof.proofs.series.reduce((sum, s) => sum + (s.items?.length ?? 0), 0);
+}
+
+/**
+ * Compte affiché pour le titre de l’onglet Preuves
+ * (validation + series + program + présences).
+ */
 export function countFormationProofs(proof: ProofCore): number {
   const p = proof.proofs;
-  let n = p.program.length;
+  let n = p.program.length + countSeriesProofItems(proof);
   if (p.validation) n += 1;
   if (p.presences) n += p.presences.count;
   return n;
+}
+
+/** « formation » vs « projet » pour le titre de l’onglet Preuves. */
+export function preuvesScopeWord(proof: ProofCore): 'formation' | 'projet' {
+  if (isFormationFamily(proof.family) || proof.project_kind === 'formation') {
+    return 'formation';
+  }
+  return 'projet';
 }
 
 export function partnerOrgName(

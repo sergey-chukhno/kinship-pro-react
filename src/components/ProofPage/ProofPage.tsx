@@ -18,6 +18,7 @@ import {
   isFormationFamily,
   organizationInitials,
   partnerOrgName,
+  preuvesScopeWord,
   resolveActOrganization,
 } from './proofPageFormation';
 import ProofCountryFlag from './ProofCountryFlag';
@@ -189,9 +190,10 @@ const ProofPage: React.FC<ProofPageProps> = ({ data, backToMesPreuvesHref = '/ba
   const org = resolveActOrganization(proof);
   const showFormationAct = isFormationFamily(proof.family) && Boolean(org);
   const preuvesCount = countFormationProofs(proof);
+  const preuvesScope = preuvesScopeWord(proof);
   const preuvesTitle = isHolder
-    ? `Vos preuves dans cette formation · ${preuvesCount}`
-    : `Preuves obtenues dans cette formation · ${preuvesCount}`;
+    ? `Vos preuves dans ce${preuvesScope === 'formation' ? 'tte' : ''} ${preuvesScope} · ${preuvesCount}`
+    : `Preuves obtenues dans ce${preuvesScope === 'formation' ? 'tte' : ''} ${preuvesScope} · ${preuvesCount}`;
 
   const showFooterTop = (isHolder && showRights) || isLinkView;
   const caps = isPhone ? 'tel-libelle-capitales' : 'libelle-capitales';
@@ -357,6 +359,43 @@ const ProofPage: React.FC<ProofPageProps> = ({ data, backToMesPreuvesHref = '/ba
                 </Link>
               ) : null}
             </div>
+          )}
+          {proof.proofs.series.map((series, sIdx) =>
+            series.items.length > 0 ? (
+              <React.Fragment key={series.series_name || `series-${sIdx}`}>
+                <h3 className={`ppg-section-title ${caps}`}>
+                  {series.series_name || 'Compétences'} · {series.items.length}
+                </h3>
+                {series.items.map((item, idx) => (
+                  <div
+                    key={item.open_path || `${series.series_name}-${item.badge_label}-${idx}`}
+                    className="ppg-proof-row"
+                  >
+                    <p>
+                      <strong>{item.badge_label}</strong>
+                      {item.level_label ? ` · ${item.level_label}` : ''}
+                      {item.date ? ` · ${formatShortDate(item.date)}` : ''}
+                    </p>
+                    {item.esco && (
+                      <p className="ppg-meta-line">
+                        {item.esco.uri ? (
+                          <a href={item.esco.uri} target="_blank" rel="noopener noreferrer">
+                            {formatEscoLine(item.esco)} ↗
+                          </a>
+                        ) : (
+                          formatEscoLine(item.esco)
+                        )}
+                      </p>
+                    )}
+                    {item.open_path ? (
+                      <Link className="ppg-open-link" to={item.open_path}>
+                        Ouvrir ↗
+                      </Link>
+                    ) : null}
+                  </div>
+                ))}
+              </React.Fragment>
+            ) : null
           )}
           {proof.proofs.program.length > 0 && (
             <>
@@ -612,6 +651,19 @@ const ProofPage: React.FC<ProofPageProps> = ({ data, backToMesPreuvesHref = '/ba
                   Preuve Kinship · {formatShortDate(proof.proofs.validation.date)}
                 </div>
               </div>
+            )}
+            {proof.proofs.series.flatMap((series, sIdx) =>
+              series.items.map((item, idx) => (
+                <div
+                  key={item.open_path || `${series.series_name || sIdx}-${item.badge_label}-${idx}`}
+                  className="ppg-phone-proof-row"
+                >
+                  <div className="tel-texte ppg-phone-proof-main">{item.badge_label}</div>
+                  {item.date ? (
+                    <div className="tel-texte ppg-phone-proof-sub">{formatShortDate(item.date)}</div>
+                  ) : null}
+                </div>
+              ))
             )}
             {proof.proofs.program.map((item, idx) => (
               <div
