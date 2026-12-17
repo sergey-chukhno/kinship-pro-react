@@ -12,12 +12,10 @@ import BadgeAttributionsModal from '../Modals/BadgeAttributionsModal';
 import BadgeExportModal from '../Modals/BadgeExportModal';
 import BadgeExplorer from './BadgeExplorer';
 import MesCompetences from '../Cartographie/MesCompetences';
-import CompetenceCatalogue from '../Cartographie/CompetenceCatalogue';
+import MonParcours from '../Cartographie/MonParcours';
 import MesPreuvesList from '../MesPreuves/MesPreuvesList';
 import { getBadges, getUserBadges } from '../../api/Badges';
-import { RadarChartByCompetenceStats } from '../Charts/RadarChartByCompetenceStats';
 import { getSchoolAssignedBadges, getCompanyAssignedBadges, getTeacherAssignedBadges } from '../../api/Dashboard';
-import { getAllUserProjects } from '../../api/Project';
 import { mapBackendUserBadgeToBadge } from '../../utils/badgeMapper';
 import { getLevelLabel, SOFT_SKILLS_SERIES_NAME } from '../../utils/badgeLevelLabels';
 import { getOrganizationId } from '../../utils/projectMapper';
@@ -67,18 +65,10 @@ const Badges: React.FC = () => {
   const [selectedLevel, setSelectedLevel] = useState('');
   const [activeTab, setActiveTab] = useState<'cartography' | 'explorer'>('cartography');
 
-  // Personal user: main tab "Ma cartographie" | "Mes statistiques" (default cartography)
-  const [userMainTab, setUserMainTab] = useState<'preuves' | 'cartography' | 'statistics'>('preuves');
-  const [cartoSubView, setCartoSubView] = useState<'mine' | 'catalogue'>('mine');
-  // Mes statistiques: identity = catalog_key
-  const [selectedSeriesStats, setSelectedSeriesStats] = useState<string>(CATALOG_KEY_SOFT_SKILLS);
-  const [selectedProjectIdStats, setSelectedProjectIdStats] = useState<string>('');
-  const [userBadgesForChart, setUserBadgesForChart] = useState<any[]>([]);
-  const [loadingUserBadgesForChart, setLoadingUserBadgesForChart] = useState(false);
-  const [badgeSeriesOptionsStats, setBadgeSeriesOptionsStats] = useState<CatalogSeriesOption[]>([]);
-  const [projectOptionsUser, setProjectOptionsUser] = useState<Array<{ id: number; title: string }>>([]);
-  const [loadingSeriesStats, setLoadingSeriesStats] = useState(false);
-  const [loadingProjectsUser, setLoadingProjectsUser] = useState(false);
+  // Personal user P5.1: Mon parcours · Mes compétences · Mes preuves (+ partage via en-tête)
+  const [userMainTab, setUserMainTab] = useState<'parcours' | 'competences' | 'preuves' | 'partage'>(
+    'competences'
+  );
 
   // Cartography (org view): series options from API for dynamic dropdown
   const [cartographySeriesOptions, setCartographySeriesOptions] = useState<CatalogSeriesOption[]>([]);
@@ -99,16 +89,18 @@ const Badges: React.FC = () => {
     return getOrganizationId(state.user, state.showingPageType);
   }, [state.showingPageType, state.user]);
 
-  // Read tab query parameter from URL to open statistics tab directly
+  // Deep-link /badges?tab=parcours|competences|preuves (ex-dashboard statistics → parcours)
   useEffect(() => {
-    if (state.showingPageType === 'user') {
-      const searchParams = new URLSearchParams(location.search);
-      const tabParam = searchParams.get('tab');
-      if (tabParam === 'statistics') {
-        setUserMainTab('statistics');
-        // Clean up URL by removing the query parameter after applying
-        navigate('/badges', { replace: true });
-      }
+    if (state.showingPageType !== 'user') return;
+    const tabParam = new URLSearchParams(location.search).get('tab');
+    if (
+      tabParam === 'parcours' ||
+      tabParam === 'competences' ||
+      tabParam === 'preuves' ||
+      tabParam === 'statistics'
+    ) {
+      setUserMainTab(tabParam === 'statistics' ? 'parcours' : tabParam);
+      navigate('/badges', { replace: true });
     }
   }, [location.search, state.showingPageType, navigate]);
 
@@ -228,75 +220,6 @@ const Badges: React.FC = () => {
     };
     fetchSeries();
   }, [state.showingPageType]);
-
-  // Mes statistiques (personal user): fetch badge series options (id + catalog_key)
-  useEffect(() => {
-    if (state.showingPageType !== 'user') return;
-    const fetchSeries = async () => {
-      setLoadingSeriesStats(true);
-      try {
-        const list = await getBadges();
-        setBadgeSeriesOptionsStats(seriesOptionsFromBadges(Array.isArray(list) ? list : []));
-      } catch (e) {
-        console.error('Error fetching badge series', e);
-      } finally {
-        setLoadingSeriesStats(false);
-      }
-    };
-    fetchSeries();
-  }, [state.showingPageType]);
-
-  // Keep select value in sync with catalogue options
-  useEffect(() => {
-    if (badgeSeriesOptionsStats.length === 0) return;
-    setSelectedSeriesStats((prev) => {
-      if (badgeSeriesOptionsStats.some((o) => o.catalog_key === prev)) return prev;
-      const soft = badgeSeriesOptionsStats.find((o) => o.catalog_key === CATALOG_KEY_SOFT_SKILLS);
-      return soft?.catalog_key || badgeSeriesOptionsStats[0].catalog_key || prev;
-    });
-  }, [badgeSeriesOptionsStats]);
-
-  // Mes statistiques (personal user): fetch user's projects for "Par projet" filter
-  useEffect(() => {
-    if (state.showingPageType !== 'user') return;
-    const fetchProjects = async () => {
-      setLoadingProjectsUser(true);
-      try {
-        const res = await getAllUserProjects({ per_page: 200, page: 1 });
-        const data = res.data?.data ?? res.data ?? [];
-        const list = Array.isArray(data) ? data : [];
-        setProjectOptionsUser(list.map((p: any) => ({ id: p.id, title: p.title ?? p.name ?? String(p.id) })));
-      } catch (e) {
-        console.error('Error fetching user projects', e);
-      } finally {
-        setLoadingProjectsUser(false);
-      }
-    };
-    fetchProjects();
-  }, [state.showingPageType]);
-
-  // Mes statistiques (personal user): fetch user badges for chart (single call per_page=500), then filter by project client-side
-  useEffect(() => {
-    if (state.showingPageType !== 'user' || userMainTab !== 'statistics' || !selectedSeriesStats) return;
-    const fetchUserBadgesForChart = async () => {
-      setLoadingUserBadgesForChart(true);
-      setUserBadgesForChart([]);
-      try {
-        const response = await getUserBadges(1, 500, { catalog_key: selectedSeriesStats });
-        let list = Array.isArray(response.data) ? response.data : [];
-        if (selectedProjectIdStats) {
-          const projectIdNum = parseInt(selectedProjectIdStats, 10);
-          list = list.filter((ub: any) => (ub.project?.id ?? ub.project_id) === projectIdNum);
-        }
-        setUserBadgesForChart(list);
-      } catch (e) {
-        console.error('Error fetching user badges for chart', e);
-      } finally {
-        setLoadingUserBadgesForChart(false);
-      }
-    };
-    fetchUserBadgesForChart();
-  }, [state.showingPageType, userMainTab, selectedSeriesStats, selectedProjectIdStats]);
 
   const filteredBadges = badges.filter(badge => {
     const matchesSearch = badge.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -461,39 +384,22 @@ const Badges: React.FC = () => {
     return byLevel;
   }, [state.showingPageType, selectedSeries, rawBadgeData]);
 
-  // Mes statistiques: Compétences par niveau (labels follow selected series — Phase / Découverte / Niveau)
-  const LEVEL_COLORS_STATS = ['#5570F1', '#10B981', '#F59E0B', '#EC4899'];
-  const radarCompetenceData = useMemo(() => {
-    const byCompetenceAndLevel: Record<string, Record<string, number>> = {};
-    userBadgesForChart.forEach((ub: any) => {
-      const name = ub.badge?.name;
-      const level = ub.badge?.level;
-      if (!name || level == null || level === '') return;
-      if (!byCompetenceAndLevel[name]) byCompetenceAndLevel[name] = { level_1: 0, level_2: 0, level_3: 0, level_4: 0 };
-      const key = String(level) as 'level_1' | 'level_2' | 'level_3' | 'level_4';
-      if (key in byCompetenceAndLevel[name]) byCompetenceAndLevel[name][key] += 1;
-    });
-    const axes = Object.keys(byCompetenceAndLevel).sort();
-    if (axes.length === 0) return { axes: [], series: [] };
-    const levelNums = cartographyLevelNumbers(selectedSeriesStats);
-    const series = levelNums.map((n, idx) => {
-      const levelKey = `level_${n}` as 'level_1' | 'level_2' | 'level_3' | 'level_4';
-      const values = axes.map((comp) => (byCompetenceAndLevel[comp]?.[levelKey] ?? 0));
-      return {
-        level: getLevelLabel(selectedSeriesStats, String(n)),
-        values,
-        color: LEVEL_COLORS_STATS[idx] ?? '#5570F1',
-      };
-    });
-    return { axes, series };
-  }, [userBadgesForChart, selectedSeriesStats]);
-
-  const ChartCardStats = ({ title, children }: { title: string; children: React.ReactNode }) => (
-    <div className="analytics-chart-card badges-stats-chart-card">
-      <h3 className="chart-title">{title}</h3>
-      <div className="chart-content">{children}</div>
-    </div>
-  );
+  const userTabTitle =
+    userMainTab === 'parcours'
+      ? 'Mon parcours'
+      : userMainTab === 'competences'
+        ? 'Mes compétences'
+        : userMainTab === 'partage'
+          ? 'Ce que je partage'
+          : 'Mes preuves';
+  const userTabLead =
+    userMainTab === 'parcours'
+      ? 'Année par année, ce que vous avez accompli. Sélectionnez ce qui compte le plus pour vous.'
+      : userMainTab === 'competences'
+        ? 'Ce qui a été constaté, projet après projet. Un cran s’allume à chaque constat — rien ne s’éteint jamais.'
+        : userMainTab === 'partage'
+          ? 'Tous vos liens, au même endroit. Un lien ne s’éteint jamais tout seul ; supprimé, il ne s’ouvre plus, pour personne.'
+          : null;
 
   return (
     <section className="badges-container with-sidebar">
@@ -510,91 +416,73 @@ const Badges: React.FC = () => {
           <>
             <div className="section-title-row">
               <div className="section-title-left">
-                <img src="/icons_logo/Icon=Badges.svg" alt="Preuves" className="section-icon" />
-                <h2>{userMainTab === 'preuves' ? 'Mes preuves' : 'Mes preuves de compétences'}</h2>
-              </div>
-              {userMainTab === 'cartography' && (
-                <div className="badges-actions">
-                  <button className="btn btn-outline" onClick={() => setActiveTab('explorer')}>
-                    <i className="fas fa-search"></i> Explorer les preuves de compétences
-                  </button>
-                  <button className="btn btn-outline" onClick={handleExportBadges}>
-                    <i className="fas fa-download"></i> Exporter
-                  </button>
+                <img src="/icons_logo/Icon=Badges.svg" alt="" className="section-icon" />
+                <div>
+                  <h2>{userTabTitle}</h2>
+                  {userTabLead ? <p className="badges-user-lead">{userTabLead}</p> : null}
                 </div>
-              )}
+              </div>
+              <div className="badges-actions">
+                <button
+                  type="button"
+                  className="btn btn-outline badges-share-header"
+                  onClick={() => setUserMainTab('partage')}
+                >
+                  Ce que je partage →
+                </button>
+              </div>
             </div>
-            <div className="badges-user-tabs">
-              <button
-                type="button"
-                className={`badges-user-tab ${userMainTab === 'preuves' ? 'active' : ''}`}
-                onClick={() => setUserMainTab('preuves')}
-              >
-                Mes preuves
-              </button>
-              <button
-                type="button"
-                className={`badges-user-tab ${userMainTab === 'cartography' ? 'active' : ''}`}
-                onClick={() => setUserMainTab('cartography')}
-              >
-                Ma cartographie
-              </button>
-              <button
-                type="button"
-                className={`badges-user-tab ${userMainTab === 'statistics' ? 'active' : ''}`}
-                onClick={() => setUserMainTab('statistics')}
-              >
-                Mes statistiques
-              </button>
-            </div>
+            {userMainTab !== 'partage' && (
+              <div className="badges-user-tabs">
+                <button
+                  type="button"
+                  className={`badges-user-tab ${userMainTab === 'parcours' ? 'active' : ''}`}
+                  onClick={() => setUserMainTab('parcours')}
+                >
+                  Mon parcours
+                </button>
+                <button
+                  type="button"
+                  className={`badges-user-tab ${userMainTab === 'competences' ? 'active' : ''}`}
+                  onClick={() => setUserMainTab('competences')}
+                >
+                  Mes compétences
+                </button>
+                <button
+                  type="button"
+                  className={`badges-user-tab ${userMainTab === 'preuves' ? 'active' : ''}`}
+                  onClick={() => setUserMainTab('preuves')}
+                >
+                  Mes preuves
+                </button>
+              </div>
+            )}
           </>
         )}
 
+        {state.showingPageType === 'user' && userMainTab === 'parcours' && activeTab === 'cartography' && (
+          <MonParcours />
+        )}
+        {state.showingPageType === 'user' && userMainTab === 'competences' && activeTab === 'cartography' && (
+          <MesCompetences />
+        )}
         {state.showingPageType === 'user' && userMainTab === 'preuves' && activeTab === 'cartography' && (
           <MesPreuvesList />
         )}
-
-        {/* Mes statistiques: Compétences par niveau (filters + radar chart) */}
-        {state.showingPageType === 'user' && userMainTab === 'statistics' && (
-          <ChartCardStats title="Compétences par niveau">
-            <div className="analytics-chart-filters">
-              <div className="analytics-filter-group">
-                <label>Par série des preuves de compétences</label>
-                <select
-                  value={selectedSeriesStats}
-                  onChange={(e) => setSelectedSeriesStats(e.target.value)}
-                  disabled={loadingSeriesStats}
-                >
-                  {badgeSeriesOptionsStats.length === 0 && (
-                    <option value={CATALOG_KEY_SOFT_SKILLS}>{SOFT_SKILLS_SERIES_NAME}</option>
-                  )}
-                  {badgeSeriesOptionsStats.map((o) => (
-                    <option key={o.id ?? o.catalog_key ?? o.label} value={o.catalog_key || String(o.id)}>
-                      {o.label}
-                    </option>
-                  ))}
-                </select>
-              </div>
-              <div className="analytics-filter-group">
-                <label>Par projet</label>
-                <select
-                  value={selectedProjectIdStats}
-                  onChange={(e) => setSelectedProjectIdStats(e.target.value)}
-                  disabled={loadingProjectsUser}
-                >
-                  <option value="">Tous les projets</option>
-                  {projectOptionsUser.map((p) => (
-                    <option key={p.id} value={String(p.id)}>{p.title}</option>
-                  ))}
-                </select>
-              </div>
-            </div>
-            {loadingUserBadgesForChart ? (
-              <div className="badges-loading"><i className="fas fa-spinner fa-spin"></i> Chargement...</div>
-            ) : (
-              <RadarChartByCompetenceStats axes={radarCompetenceData.axes} series={radarCompetenceData.series} />
-            )}
-          </ChartCardStats>
+        {state.showingPageType === 'user' && userMainTab === 'partage' && activeTab === 'cartography' && (
+          <div className="carto-mon-parcours-stub">
+            <button
+              type="button"
+              className="dashboard-back-link"
+              onClick={() => setUserMainTab('competences')}
+            >
+              ‹ Retour
+            </button>
+            <p className="carto-lead">
+              Une preuve se partage depuis la preuve. Votre carte se partage depuis Mes compétences
+              (« Partager ma carte »).
+            </p>
+          </div>
         )}
 
         {/* Pro/edu only: Section Title + Actions (no second title for user) */}
@@ -613,28 +501,6 @@ const Badges: React.FC = () => {
               </button>
             </div>
           </div>
-        )}
-
-        {state.showingPageType === 'user' && userMainTab === 'cartography' && activeTab === 'cartography' && (
-          <>
-            <div className="badges-user-tabs carto-sub-tabs">
-              <button
-                type="button"
-                className={`badges-user-tab ${cartoSubView === 'mine' ? 'active' : ''}`}
-                onClick={() => setCartoSubView('mine')}
-              >
-                Mes compétences
-              </button>
-              <button
-                type="button"
-                className={`badges-user-tab ${cartoSubView === 'catalogue' ? 'active' : ''}`}
-                onClick={() => setCartoSubView('catalogue')}
-              >
-                Catalogue
-              </button>
-            </div>
-            {cartoSubView === 'mine' ? <MesCompetences /> : <CompetenceCatalogue />}
-          </>
         )}
 
         {state.showingPageType !== 'user' && activeTab === 'cartography' && (
@@ -837,7 +703,7 @@ const Badges: React.FC = () => {
           </>
         )}
 
-        {(state.showingPageType !== 'user' || userMainTab === 'cartography') && activeTab === 'explorer' && (
+        {state.showingPageType !== 'user' && activeTab === 'explorer' && (
           <BadgeExplorer onBack={() => setActiveTab('cartography')} />
         )}
 

@@ -1,26 +1,28 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
 import { getBadges, getUserBadges } from '../../api/Badges';
+import { createBadgeCartographyShare } from '../../api/BadgeCartography';
 import { BadgeAPI } from '../../types';
 import { getCartographieAxesForSeries } from '../../constants/badgeAxes';
 import {
   CARTOGRAPHIE_V1_1_CATALOG_KEYS,
-  CATALOG_KEY_ORIENTER,
   displayLabelForCatalogKey,
 } from '../../constants/catalogSeries';
 import { getAxeColor, displayAxeTitle, displayCompetenceName } from '../../constants/cartographieColors';
 import { getLocalBadgeImage } from '../../utils/badgeImages';
-import { RingNiveau } from './CompetenceRing';
+import { useStudentCodeReadOnly } from '../../hooks/useStudentCodeReadOnly';
+import { useToast } from '../../hooks/useToast';
+import CompetenceRing, { RingNiveau } from './CompetenceRing';
 import CompetenceIcon, { hasCompetenceIcon } from './CompetenceIcon';
 import CompetenceDetail from './CompetenceDetail';
-import ProofCardCarto from './ProofCardCarto';
-import { mapUserBadgeToProofData } from '../../utils/userBadgeProofMapper';
 import { CompetenceEntry } from './cartographieTypes';
 import './Cartographie.css';
 
 const LEVEL_ORDER = ['level_1', 'level_2', 'level_3', 'level_4'];
 
-/** Icône spécifique d'une compétence (référentiel réel — badgeImages.ts), basée sur son niveau le plus bas. */
+/** Phrase P5.1 / Preuves — vouvoiement (pas le tutoiement student-code). */
+const SHARE_NEED_VERIFIED_EMAIL =
+  "Pour cela, votre compte a besoin d'une adresse email vérifiée.";
+
 const competenceImage = (c: CompetenceEntry): string | undefined => {
   const row = c.levels[0];
   if (!row) return undefined;
@@ -28,31 +30,19 @@ const competenceImage = (c: CompetenceEntry): string | undefined => {
 };
 
 /**
- * Écran "Mes compétences" — cartographie V1.1 (spec §3/§8).
- * Bandeau de séries en haut, compétences groupées par axe en dessous (à plat
- * pour une série sans axe). Chaque compétence = une carte Preuve Kinship
- * (ProofCardCarto, sur la preuve la plus récente) construite à partir de
- * vraies données (catalogue via getBadges + preuves via getUserBadges),
- * jamais de données statiques ; le catalogue (aucune preuve) garde un
- * état vide dédié.
+ * Écran 2 — Mes compétences (P5.1 + P2.14).
+ * Grille d’anneaux SVG, séries, ouverture détail, Partager ma carte (POST share).
  */
 const MesCompetences: React.FC = () => {
-  const navigate = useNavigate();
+  const { readOnly } = useStudentCodeReadOnly();
+  const { showError, showSuccess } = useToast();
   const [series, setSeries] = useState<string>(CARTOGRAPHIE_V1_1_CATALOG_KEYS[0]);
   const [catalogue, setCatalogue] = useState<BadgeAPI[]>([]);
   const [userBadges, setUserBadges] = useState<any[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [openCompetence, setOpenCompetence] = useState<CompetenceEntry | null>(null);
-
-  const handleCompetenceCardClick = (c: CompetenceEntry) => {
-    const shareToken = String(c.latestProof?.share_token ?? '').trim();
-    if (shareToken) {
-      navigate(`/pb/${shareToken}`);
-      return;
-    }
-    setOpenCompetence(c);
-  };
+  const [shareBusy, setShareBusy] = useState(false);
 
   useEffect(() => {
     let ignore = false;
@@ -68,8 +58,10 @@ const MesCompetences: React.FC = () => {
         setCatalogue(Array.isArray(cat) ? cat : []);
         setUserBadges(Array.isArray(mine.data) ? mine.data : []);
       } catch (e) {
-        console.error('Erreur lors du chargement de la cartographie de compétences', e);
-        if (!ignore) setError('Impossible de charger ta cartographie de compétences pour le moment.');
+        console.error('Erreur lors du chargement de Mes compétences', e);
+        if (!ignore) {
+          setError('Impossible de charger vos compétences pour le moment.');
+        }
       } finally {
         if (!ignore) setLoading(false);
       }
@@ -98,16 +90,20 @@ const MesCompetences: React.FC = () => {
         const items = [...(row.domains || []), ...(row.expertises || [])];
         const myRecordsForRow = userBadges.filter((ub: any) => ub?.badge?.id === row.id);
         const litNames = new Set<string>();
-        myRecordsForRow.forEach((ub: any) => (ub.skills_indicated || []).forEach((n: string) => litNames.add(n)));
+        myRecordsForRow.forEach((ub: any) =>
+          (ub.skills_indicated || []).forEach((n: string) => litNames.add(n))
+        );
         return {
           key: row.level,
-          items: items.map((it) => ({ id: String(it.id), name: it.name, lit: litNames.has(it.name) })),
+          items: items.map((it) => ({
+            id: String(it.id),
+            name: it.name,
+            lit: litNames.has(it.name),
+          })),
         };
       });
       const totalCount = niveaux.reduce((s, n) => s + n.items.length, 0);
       const litCount = niveaux.reduce((s, n) => s + n.items.filter((i) => i.lit).length, 0);
-      // Preuve la plus récente, toutes preuves de la compétence confondues (peu
-      // importe l'item précis) — sert de vraie carte Preuve Kinship pour la tuile.
       const rowIds = new Set(sorted.map((row) => row.id));
       const myRecords = userBadges.filter((ub: any) => rowIds.has(ub?.badge?.id));
       const latestProof =
@@ -132,16 +128,17 @@ const MesCompetences: React.FC = () => {
     return entries.sort((a, b) => a.name.localeCompare(b.name));
   }, [catalogue, userBadges, series]);
 
-  const attested = useMemo(() => competences.filter((c) => c.litCount > 0), [competences]);
-
   const grouped = useMemo(() => {
     const axes = getCartographieAxesForSeries(series);
     if (axes.length === 0) {
-      return [{ title: null as string | null, items: attested }];
+      return [{ title: null as string | null, items: competences }];
     }
-    const buckets = axes.map((a) => ({ title: a.title as string | null, items: [] as CompetenceEntry[] }));
+    const buckets = axes.map((a) => ({
+      title: a.title as string | null,
+      items: [] as CompetenceEntry[],
+    }));
     const unclassed: CompetenceEntry[] = [];
-    attested.forEach((c) => {
+    competences.forEach((c) => {
       const bucket = buckets.find((b) => b.title === c.axeTitle);
       if (bucket) bucket.items.push(c);
       else unclassed.push(c);
@@ -149,15 +146,50 @@ const MesCompetences: React.FC = () => {
     const result = buckets.filter((b) => b.items.length > 0);
     if (unclassed.length > 0) result.push({ title: 'Non classé', items: unclassed });
     return result;
-  }, [attested, series]);
+  }, [competences, series]);
+
+  const onShareCarte = async () => {
+    if (readOnly) return;
+    setShareBusy(true);
+    try {
+      const res = await createBadgeCartographyShare(
+        { catalog_key: series },
+        { showingPageType: 'user' }
+      );
+      const url = res.shareable_url;
+      if (typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
+        try {
+          await navigator.share({ url, title: 'Ma carte Kinship' });
+          return;
+        } catch {
+          /* annulé → copie */
+        }
+      }
+      await navigator.clipboard.writeText(url);
+      showSuccess('Lien de la carte copié.');
+    } catch (e) {
+      console.error(e);
+      showError('Impossible de créer le lien de la carte.');
+    } finally {
+      setShareBusy(false);
+    }
+  };
 
   return (
     <div className="carto-mes-competences">
-      <div className="carto-series-tabs">
+      <p className="carto-lead">
+        Ce qui a été constaté, projet après projet. Un cran s&apos;allume à chaque constat — rien ne
+        s&apos;éteint jamais.
+      </p>
+
+      <div className="carto-series-tabs" role="tablist" aria-label="Série">
+        <span className="carto-series-label">Série :</span>
         {CARTOGRAPHIE_V1_1_CATALOG_KEYS.map((s) => (
           <button
             key={s}
             type="button"
+            role="tab"
+            aria-selected={series === s}
             className={`carto-series-tab ${series === s ? 'active' : ''}`}
             onClick={() => setSeries(s)}
           >
@@ -182,59 +214,59 @@ const MesCompetences: React.FC = () => {
         <div className="carto-groups">
           {competences.length === 0 && (
             <div className="badges-empty">
-              <i className="fas fa-award"></i>
               <h4>Aucune compétence dans cette série pour le moment.</h4>
-            </div>
-          )}
-          {series === CATALOG_KEY_ORIENTER && competences.length > 0 && attested.length === 0 && (
-            <div className="carto-series-empty">
-              <h4>Tu n'as pas encore de preuve dans cette série.</h4>
             </div>
           )}
           {grouped.map((group) => (
             <div key={group.title ?? 'flat'} className="carto-axe-group">
               {group.title && (
                 <h3 className="carto-axe-title">
-                  <span className="carto-axe-dot" style={{ backgroundColor: getAxeColor(group.title) }} />
+                  <span
+                    className="carto-axe-dot"
+                    style={{ backgroundColor: getAxeColor(group.title) }}
+                  />
                   {displayAxeTitle(group.title)}
+                  <span className="carto-axe-count">
+                    {group.items.length} compétence{group.items.length > 1 ? 's' : ''}
+                  </span>
                 </h3>
               )}
-              <div className="carto-ring-grid carto-ring-grid-proof">
+              <div className="carto-ring-grid">
                 {group.items.map((c) => (
                   <button
                     key={c.name}
                     type="button"
-                    className="carto-ring-tile carto-ring-tile-proof"
-                    onClick={() => handleCompetenceCardClick(c)}
+                    className="carto-ring-tile"
+                    onClick={() => setOpenCompetence(c)}
                   >
-                    {c.latestProof ? (
-                      <ProofCardCarto
-                        proof={mapUserBadgeToProofData(c.latestProof)}
-                        axeColor={getAxeColor(c.axeTitle)}
-                      />
-                    ) : (
-                      <div className="carto-proof-card carto-proof-card-empty">
-                        <div className="carto-proof-band carto-proof-band-empty">Preuve Kinship · Compétence</div>
-                        <div className="carto-proof-body">
-                          <div className="carto-proof-title">{displayCompetenceName(c.name)}</div>
-                          <div className="carto-proof-orgtype carto-proof-orgtype-empty">Pas encore constatée</div>
-                          <hr className="carto-proof-hr" />
-                          <div className="carto-proof-context">
-                            <div className="carto-proof-icon" style={{ background: `${getAxeColor(c.axeTitle)}20` }}>
-                              {hasCompetenceIcon(displayCompetenceName(c.name)) ? (
-                                <CompetenceIcon name={displayCompetenceName(c.name)} size={20} />
-                              ) : competenceImage(c) ? (
-                                <img src={competenceImage(c)} alt="" className="carto-ring-center-image" />
-                              ) : null}
-                            </div>
-                            <div className="carto-proof-context-text">
-                              <div className="carto-proof-project">
-                                {c.totalCount} item{c.totalCount > 1 ? 's' : ''}
-                              </div>
-                            </div>
-                          </div>
-                        </div>
-                      </div>
+                    <CompetenceRing
+                      niveaux={c.niveaux}
+                      axeColor={getAxeColor(c.axeTitle)}
+                      size={120}
+                      showThread={c.everCompleted}
+                      title={displayCompetenceName(c.name)}
+                      centerIcon={
+                        hasCompetenceIcon(displayCompetenceName(c.name)) ? (
+                          <CompetenceIcon name={displayCompetenceName(c.name)} />
+                        ) : competenceImage(c) ? (
+                          <img
+                            src={competenceImage(c)}
+                            alt=""
+                            className="carto-ring-center-image"
+                          />
+                        ) : undefined
+                      }
+                    />
+                    <span className="carto-ring-tile-name">{displayCompetenceName(c.name)}</span>
+                    {c.totalCount > 0 && (
+                      <>
+                        <hr className="carto-ring-tile-divider" />
+                        <span className="carto-ring-tile-caption">
+                          {c.litCount > 0
+                            ? `${c.litCount} sur ${c.totalCount}`
+                            : `${c.totalCount} item${c.totalCount > 1 ? 's' : ''}`}
+                        </span>
+                      </>
                     )}
                   </button>
                 ))}
@@ -243,6 +275,22 @@ const MesCompetences: React.FC = () => {
           ))}
         </div>
       )}
+
+      <div className="carto-share-footer">
+        <p className="carto-share-hint">
+          Vous choisissez ce que vous montrez, et à qui. Une seule chose se partage ici : votre
+          carte. Une preuve, elle, se partage depuis la preuve.
+        </p>
+        <button
+          type="button"
+          className="carto-share-btn"
+          disabled={readOnly || shareBusy}
+          onClick={() => void onShareCarte()}
+        >
+          Partager ma carte
+        </button>
+        {readOnly && <p className="carto-share-closed">{SHARE_NEED_VERIFIED_EMAIL}</p>}
+      </div>
 
       {openCompetence && (
         <CompetenceDetail

@@ -172,9 +172,9 @@ const CompetenceDetail: React.FC<Props> = ({ competence, axeColor, series, userB
                 </ul>
               )}
               <p className="carto-history-note">
-                Un même projet compte pour une situation, même avec plusieurs constats ; deux adultes
-                différents, deux situations. Chaque constat est une preuve de compétences — elle est dans
-                « Mes preuves ». Jamais de note, jamais de moyenne.
+                Un même projet compte pour une situation, même avec plusieurs constats ; deux personnes
+                différentes, deux situations. Chaque constat est une preuve — elle est dans « Mes
+                preuves ». Jamais de note, jamais de moyenne.
               </p>
             </div>
           </div>
