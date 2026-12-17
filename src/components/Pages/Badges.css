@@ -33,6 +33,15 @@
   height: 24px;
 }
 
+.badges-user-lead {
+  margin: 4px 0 0;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.4;
+  color: #4a4860;
+  max-width: 36rem;
+}
+
 .section-title-left h2 {
   font-size: 1.5rem;
   font-weight: 600;

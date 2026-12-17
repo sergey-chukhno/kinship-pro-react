@@ -1759,7 +1759,7 @@ const Dashboard: React.FC = () => {
                   </div>
                 )}
               </div>
-              <button type="button" className="btn btn-text personal-dashboard-link" onClick={() => { setCurrentPage('badges'); navigate('/badges?tab=statistics'); }}>
+              <button type="button" className="btn btn-text personal-dashboard-link" onClick={() => { setCurrentPage('badges'); navigate('/badges?tab=parcours'); }}>
                 Voir mes statistiques →
               </button>
             </div>
