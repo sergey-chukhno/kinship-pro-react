@@ -26,6 +26,10 @@ export const CARTO_AXE_COLORS: Record<string, string> = {
   'Cognitives': '#153F93',
   'Émotionnelles': '#E60058',
   'Sociales': '#782182',
+  // Noms d’axes renvoyés par GET …/tree
+  'Compétences cognitives': '#153F93',
+  'Compétences émotionnelles': '#E60058',
+  'Compétences sociales': '#782182',
 };
 
 /** Encre / texte (§10) */

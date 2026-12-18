@@ -392,14 +392,13 @@ const Badges: React.FC = () => {
         : userMainTab === 'partage'
           ? 'Ce que je partage'
           : 'Mes preuves';
+  // Intro « Mes compétences » : une seule fois dans MesCompetences (générique ou frise CPS).
   const userTabLead =
     userMainTab === 'parcours'
       ? 'Année par année, ce que vous avez accompli. Sélectionnez ce qui compte le plus pour vous.'
-      : userMainTab === 'competences'
-        ? 'Ce qui a été constaté, projet après projet. Un cran s’allume à chaque constat — rien ne s’éteint jamais.'
-        : userMainTab === 'partage'
-          ? 'Tous vos liens, au même endroit. Un lien ne s’éteint jamais tout seul ; supprimé, il ne s’ouvre plus, pour personne.'
-          : null;
+      : userMainTab === 'partage'
+        ? 'Tous vos liens, au même endroit. Un lien ne s’éteint jamais tout seul ; supprimé, il ne s’ouvre plus, pour personne.'
+        : null;
 
   return (
     <section className="badges-container with-sidebar">

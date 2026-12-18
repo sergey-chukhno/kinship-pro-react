@@ -34,9 +34,11 @@
   padding-top: 16px;
   border-top: 1px solid #ece9f4;
   display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 10px;
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 16px;
 }
 
 .carto-share-hint {
@@ -44,7 +46,13 @@
   font-size: 13px;
   line-height: 1.4;
   color: #6b6980;
-  max-width: 36rem;
+  flex: 1 1 12rem;
+  max-width: 28rem;
+}
+
+.carto-series-empty-inline {
+  font-size: 13px;
+  color: #8f8da0;
 }
 
 .carto-share-btn {
@@ -57,6 +65,8 @@
   border-radius: 8px;
   cursor: pointer;
   min-height: 48px;
+  flex-shrink: 0;
+  margin-left: auto;
 }
 
 .carto-share-btn:disabled {
@@ -68,6 +78,7 @@
   margin: 0;
   font-size: 13px;
   color: #6b6980;
+  flex-basis: 100%;
 }
 
 .carto-mon-parcours-stub {
@@ -259,6 +270,11 @@
   text-align: center;
 }
 
+.carto-ring-tile.is-open {
+  background: #f7f6fc;
+  outline: 2px solid #d9d6ea;
+}
+
 .carto-ring {
   display: block;
 }
@@ -326,6 +342,21 @@
   overflow-y: auto;
   padding: 28px 24px 22px;
   position: relative;
+}
+
+.carto-detail-inline-wrap {
+  margin-top: 12px;
+  width: 100%;
+}
+
+.carto-detail-inline {
+  max-width: none;
+  max-height: none;
+  width: 100%;
+  border: 1px solid #ece9f4;
+  border-radius: 14px;
+  box-shadow: none;
+  padding: 20px 18px 16px;
 }
 
 .carto-detail-close {
